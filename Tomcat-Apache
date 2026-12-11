@@ -1,0 +1,343 @@
+Tomcat -Apache installation:-
+=====================================
+java -version
+
+Install Java
+yum install -y java-11-openjdk
+
+Set Java_Home
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk
+
+Create Tomcat User
+groupadd tomcat
+useradd -g tomcat -d /opt/tomcat -s /sbin/nologin tomcat
+
+
+Download and Extract Tomcat
+cd /opt
+
+wget https://downloads.apache.org/tomcat/tomcat-9/v9.x.xx/bin/apache-tomcat-9.x.xx.tar.gz
+tar -xvf apache-tomcat-9.x.xx.tar.gz
+mv apache-tomcat-9.x.xx tomcat
+
+
+Set permissions
+chown -R tomcat:tomcat /opt/tomcat
+chmod -R 750 /opt/tomcat
+
+
+Configure environment
+vi /opt/tomcat/bin/setenv.sh
+
+Add
+
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk
+export CATALINA_HOME=/opt/tomcat
+export CATALINA_BASE=/opt/tomcat
+
+
+Start Tomcat
+
+su - tomcat
+/opt/tomcat/bin/startup.sh
+
+
+Verify 
+http://<server-ip>:8080
+
+
+Enable SystemD service
+vi /etc/systemd/system/tomcat.service
+
+
+Unit]
+Description=Apache Tomcat
+After=network.target
+[Service]
+Type=forking
+User=tomcat
+Group=tomcat
+Environment=JAVA_HOME=/usr/lib/jvm/java-11-openjdk
+ExecStart=/opt/tomcat/bin/startup.sh
+ExecStop=/opt/tomcat/bin/shutdown.sh
+[Install]
+WantedBy=multi-user.target
+``
+
+
+
+
+systemctl daemon-reload
+systemctl enable tomcat
+systemctl start tomcat
+``
+
+
+Apache installation 
+
+yum install -y httpd
+
+
+Start & Enable Service
+systemctl start httpd
+systemctl enable httpd
+
+Verify Apache 
+httpd -v
+
+
+Access
+http://<server-ip>
+
+
+Configuration Paths
+Main config	/etc/httpd/conf/httpd.conf
+vHosts	/etc/httpd/conf.d/*.conf
+Logs	/var/log/httpd/
+DocRoot	/var/www/html
+
+Open Firewall
+
+
+firewall-cmd --permanent --add-service=http
+firewall-cmd --permanent --add-service=https
+firewall-cmd --reload
+
+
+Apache Tomcat Integration
+• Apache → Frontend (80/443)
+• Tomcat → Backend (8080)
+
+Enable Modules
+
+LoadModule proxy_module modules/mod_proxy.so
+LoadModule proxy_http_module modules/mod_proxy_http.so
+
+
+
+Tomcat apache insterview installation steps:-
+============================================
+	“Apache Tomcat is a Java‑based application server, so the first prerequisite is Java.
+	1. First install and validate the required JDK version and set the JAVA_HOME environment variable.
+	2. For security and best practices, I create a dedicated non‑root user (tomcat) and install Tomcat under /opt.
+	3. I download the appropriate Tomcat binary from the Apache official site, extract it, and assign ownership to the tomcat user.
+	4. I configure environment settings using setenv.sh, where I define JAVA_HOME, JVM heap settings, and GC options if required.
+	5. I start Tomcat using startup.sh and verify access on port 8080.
+	6. For production readiness, I configure Tomcat as a systemd service so it starts automatically after reboot.
+	7. Finally, I validate logs under logs/catalina.out and secure the manager and admin applications or remove them if not required.”
+✅ This approach ensures security, manageability, and production stability.
+
+🔹 Follow‑up (if asked about tuning)
+	“I tune Tomcat by configuring JVM heap size, GC algorithm, thread pool settings in server.xml, and connection timeouts based on application load.”
+
+✅ Apache HTTP Server Installation – Interview Explanation
+Question: How do you install and configure Apache on Linux?
+Answer:
+	“Apache HTTP Server is the frontend web server used for handling HTTP and HTTPS traffic.
+	1. I install Apache using the OS package manager to ensure vendor‑supported binaries.
+	2. I start and enable the service using systemd and verify access on port 80.
+	3. I review and update the main configuration file httpd.conf and manage applications using Virtual Host configuration under conf.d.
+	4. I ensure proper file permissions, log rotation, and firewall rules for ports 80 and 443.
+	5. For security, I disable directory listing, server tokens, and unnecessary modules.”
+✅ This ensures Apache is secure, maintainable, and production‑ready.
+
+
+Configure apache http server with tomcat on linux:-
+=========================================================
+
+In a production environment, Apache HTTP Server (httpd) is commonly used as the frontend web server, while Tomcat runs Java applications in the backend.
+Flow:
+Plain Text
+
+Client Browser
+|
+Port 80/443
+|
+Apache HTTP Server
+|
+Reverse Proxy
+|
+Tomcat Server (8080)
+|
+Java Application
+
+Step 1: Install Java
+RHEL/CentOS
+
+
+sudo yum install -y java-11-openjdk
+java -version
+Ubuntu
+
+
+sudo apt update
+sudo apt install -y openjdk-11-jdk
+java -version
+
+Step 2: Install Tomcat
+Create Tomcat user:
+
+
+sudo groupadd tomcat
+sudo useradd -g tomcat -d /opt/tomcat -s /sbin/nologin tomcat
+Download and extract Tomcat:
+
+
+cd /opt
+wget https://downloads.apache.org/tomcat/tomcat-9/v9.0.xx/bin/apache-tomcat-9.0.xx.tar.gz
+tar -xvf apache-tomcat-9.0.xx.tar.gz
+mv apache-tomcat-9.0.xx tomcat
+Set permissions:
+
+
+chown -R tomcat:tomcat /opt/tomcat
+chmod -R 750 /opt/tomcat
+
+Step 3: Configure Tomcat
+Create setenv.sh:
+
+
+vi /opt/tomcat/bin/setenv.sh
+Add:
+
+
+export JAVA_HOME=/usr/lib/jvm/java-11-openjdk
+export CATALINA_HOME=/opt/tomcat
+export CATALINA_BASE=/opt/tomcat
+Make executable:
+
+
+chmod +x /opt/tomcat/bin/setenv.sh
+Start Tomcat:
+
+
+su - tomcat
+/opt/tomcat/bin/startup.sh
+Verify:
+
+
+http://server-ip:8080
+The enterprise document Tomcat & Apache installation contains similar Tomcat installation and environment setup steps. [Tomcat & A...stallation | OneNote]
+
+Step 4: Install Apache HTTP Server
+RHEL/CentOS
+
+
+yum install -y httpd
+Ubuntu
+
+
+apt install -y apache2
+Start service:
+
+
+systemctl start httpd
+systemctl enable httpd
+Verify:
+
+
+httpd -v
+Apache configuration paths include /etc/httpd/conf/httpd.conf and /etc/httpd/conf.d/*.conf. [Tomcat & A...stallation | OneNote]
+
+Step 5: Enable Proxy Modules
+Edit Apache configuration:
+
+
+vi /etc/httpd/conf/httpd.conf
+Ensure these modules are loaded:
+Apache Config
+
+LoadModule proxy_module modules/mod_proxy.so
+LoadModule proxy_http_module modules/mod_proxy_http.so
+Apache's mod_proxy and mod_proxy_http modules are required to forward requests from Apache to Tomcat. [tomcat.apache.org], [httpd.apache.org]
+
+Step 6: Configure Apache Reverse Proxy
+Create a virtual host:
+
+
+vi /etc/httpd/conf.d/tomcat.conf
+Add:
+Apache Config
+
+<VirtualHost *:80>
+ 
+ServerName app.company.com
+ 
+ProxyPreserveHost On
+ 
+ProxyPass / http://localhost:8080/
+ProxyPassReverse / http://localhost:8080/
+ 
+ErrorLog logs/tomcat-error.log
+CustomLog logs/tomcat-access.log combined
+ 
+</VirtualHost>
+ProxyPass forwards requests to Tomcat, and ProxyPassReverse rewrites redirect headers correctly. [tomcat.apache.org], [simplified.guide]
+
+Step 7: Validate Apache Configuration
+
+
+httpd -t
+Expected output:
+Plain Text
+
+Syntax OK
+
+Step 8: Restart Services
+
+
+systemctl restart httpd
+systemctl restart tomcat
+
+Step 9: Configure Firewall
+RHEL/CentOS
+
+
+firewall-cmd --permanent --add-service=http
+firewall-cmd --permanent --add-service=https
+firewall-cmd --reload
+These firewall steps are also documented in Tomcat & Apache installation. [Tomcat & A...stallation | OneNote]
+
+Step 10: Test the Configuration
+Access:
+Plain Text
+
+http://server-ip
+or
+Plain Text
+
+http://app.company.com
+Apache should receive the request on port 80 and forward it to Tomcat on port 8080. [simplified.guide], [theserverside.com]
+
+Production Best Practices
+Enable HTTPS
+Apache Config
+
+<VirtualHost *:443>
+SSLEngine on
+SSLCertificateFile /path/server.crt
+SSLCertificateKeyFile /path/server.key
+ 
+ProxyPass / http://localhost:8080/
+ProxyPassReverse / http://localhost:8080/
+</VirtualHost>
+Hide Tomcat Port
+Restrict 8080 from external access:
+
+
+firewall-cmd --permanent --remove-port=8080/tcp
+firewall-cmd --reload
+Load Balancing Multiple Tomcats
+Apache Config
+
+<Proxy balancer://mycluster>
+BalancerMember http://server1:8080
+BalancerMember http://server2:8080
+</Proxy>
+ 
+ProxyPass / balancer://mycluster/
+ProxyPassReverse / balancer://mycluster/
+
+
+This is a common L2/L3 WebSphere/Tomcat interview scenario: Apache handles SSL and client traffic, while Tomcat serves the Java application behind a reverse proxy.
+
