@@ -1,0 +1,1790 @@
+About yourself:-
+“I am a Middleware Administrator with around 8 years of experience in IBM WebSphere Application Server administration in enterprise production environments.
+
+My core expertise lies in installing, configuring, administering, and supporting WebSphere Application Server Network Deployment environments, including WAS versions 7.x, 8.x, and 8.5, along with IBM HTTP Server, Apache, and Tomcat on Linux and Windows platforms. I’ve worked extensively with cell, node, and cluster management, including creating horizontal and vertical clusters to ensure high availability, workload management, and failover.
+
+Over the years, I have been deeply involved in production support and L3-level operations, handling complex issues such as application hangs, high CPU and memory utilization, thread deadlocks, and connectivity issues. I regularly perform thread dumps using kill -3, heap/GC analysis, and use tools like Tivoli Performance Viewer and monitoring dashboards to support root cause analysis and performance tuning.
+
+I have strong hands-on experience in application deployments (EAR/WAR), JVM tuning, configuring JDBC providers, data sources, connection pools, virtual hosts, security policies, and SSL certificates, as well as integrating WebSphere with IBM HTTP Server and load balancers.
+
+From an operations perspective, I’m experienced in backup and restore, fix pack upgrades, change and release management, DR activities, and incident/problem management using ITSM tools like ServiceNow. I’ve also worked closely with IBM support by raising PMRs for vendor-related issues.
+Overall, I’m very comfortable owning WebSphere platforms end to end in production, supporting critical applications, and working closely with application, infrastructure, and security teams to ensure stability, performance, and compliance.”**
+
+Websphere interview preparation:-
+=======================================
+8.5.5.29
+
+Take a Backup of WAS by using the command backupconfig.sh
+This will take the backup of the default profile which is checked in profile registry.xml
+
+
+Installation steps:-
+ 
+IBM Installation Manager agent Installation command:-
+
+./imcl install com.ibm.cic.agent -repositories /root/ibm/was/IM/repository.config -acceptLicense -showProgress
+
+/imcl listAvailablePackages -repositories /opt/IBM/was/repository.config
+com.ibm.websphere.ND.v85
+
+1. /Opt/IBM/Websphere/InstallationManager/Eclipse/tools
+./imcl install IBm WAS NDTRIAL 8.5.10.5.0134798 -repositories /opt/IBM/was/java/repository.config -installationDirectory /Opt/IBM/Websphere/Appserver
+ -AcceptLicense -showProgress
+ 
+./VersionInfo.sh
+ 
+2. ./ManageSDK.sh -listAvailables
+    list of java sdk's will be available and in that we need to select the versions .
+    ./ManageSDK.sh -enableprofileAll -sdkname 1.7.0.1  
+                        or
+    login to console and go to servers-> websphere application servers-> server1 -> serverinfrastructure-> javasdk-> select the java version and
+    click on make default.
+ 
+
+2. Opt/IBM/Websphere/InstallationManager/Eclipse/
+./launcher&
+ 
+Gui will open click on Files -> Add repositories
+ 
+
+Connection Pool properties:- Connection pool contains Pre-defined connection objects. server will use existing connection object from the connection pool .  Once
+the transaction is completed , the connection object will be back to the pool .
+If we do not have a connection pool for each and every request . A new connection will be created and once the transaction is completed the connection object
+will be closed and will be no more available.
+
+ 
+
+JDBC Provider:- it Specifies JDBC driver implementation classes to access vendor specific database. it also specifies the type of database we are using and implementation
+type whether it is Connection pool datasource or XA datasource.
+ 
+DataSource:- it is a Unique name which holds info about DB server like DB Name,  host name of Db server , port no of DB, type of DB & user credentials .
+ 
+Configure DB2 in Console :-
+1. Go to resource-> JDBC provider -> New -> DB Type as DB2-> Provider type as DB2 universal jdbc provider-> Implementation type as connection pool datasource
+-> Provide Name
+ 
+Creating Datasource:- resources-> Datasource-> Datasource name->JNDI name->select the jdbc provider ->driver type =4 ->DB name->hostname->port number 50000
+ 
+URL Format:- protocol:SubProtocol:Type of Driver:Host name of DB : Port no of DB : DB name
+EG:- JDBC:DB2:Thin:Hostname:1521:XE
+ 
+Once the datasource is created a file named resource.xml file will be created at node level.
+ 
+JAAS -J2C authentication :- once the datasource is created click on the name of datasource (It will be a hyper link)
+Select New->Give Alias name->User id->password -> Alias will be created .
+Once the Alias is created , Map the alias in the Security Settings -> Component - managed authentication alias.
+
+
+
+Importing Certificates :-
+--> wve/appserver/java/jre/bin/keytool -import -keystore /wve/appserver/profiles/appserver/etc/catwas7servertrustfile.jks -file DIGI_intermediate.crt
+-aliasdigicert -sha2 - secure -server -ca
+ 
+--> wve/appserver/java/jre/bin/keytool -import -keystore /wve/appserver/profiles/appserver/etc/catwas7servertrustfile.jks -file DIGI_Root.crt -alias digicert
+-global -root -ca
+ 
+
+Validating :-
+It should be 2 lines returning the digicert certificates
+ 
+EG:- Websphere/appserver/java/jre/bin/keytool -list -keystore /websphere/appserver/profiles/dmgr/etc/CatWas85serverTrustFile.jks | grep -i digicert -color
+ 
+OUTPUT:-
+digicert-global-root-ca, Aug 13 2015, trustedCertEntry,
+Digicert-sha2-secure-server-ca,Aug13 2015,trustedCertEntry.
+ 
+
+Root Certificate:- A root certificate is a digital certificate that belongs to the issuing Certificate Authority. It comes pre-downloaded in most
+browsers and is stored in “trust store.” The root certificates are closely guarded by CAs.
+
+Intermediate Certificate:- Intermediate certificates is a branch off root certificates . They act as mediator between the protected root certificates and the server certificates issued out to the public.
+
+Server Certificate:- The server certificate is the one issued to the specific domain the user is needing coverage for.
+ 
+
+GSK8CAPICMD -CERT -LIST -DB -PW
+
+Heap Memory:-This is the space allocated in jvm to store heap objects . It is divided in to two parts.
+1. old generation -> Is called major garbage collector
+2. Young generation  -> Is called minor garbage collector
+ 
+Young generation again divided in to three parts .
+Edenspace
+Server-0
+Server-1
+ 
+Objects are created under Eden space and moved to either server 0 or server1 and then to the old generation.
+ 
+leak suspects will show us the leaked object info in the heap analyser .
+
+Garbage collection (GC) is an integral part of the Java Virtual Machine (JVM) as it collects unused Java heap memory so that the application can continue allocating new objects.
+
+Types of GC:-
+1. Optimize for throughput(optthruput) Garbage Collection.
+2. Optimize for pause time(optavgpause) Garbage Collection.
+3. Balanced Garbage Collection
+4. Generational(gencon) Garbage Collection:-
+The Generational policy uses two Java heaps, one for short-lived objects which is called as nursery heap and one for longer-lived objects 
+which is called as tenured heap. The two heaps can garbage collect independently, which improves overall efficiency.
+This is the default GC in WAS 8.
+
+
+/websphere_8/appserver/java/jre/bin/keytool
+
+/websphere_8/appserver/java/jre/bin/keytool -list -v -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks
+ 
+ 
+/websphere_8/appserver/java/jre/bin/keytool -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks -importcert -alias DigicertBalitmore -file /temp/microsoftroot.cer
+ 
+ 
+/websphere_8/appserver/java/jre/bin/keytool -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks -importcert -alias DigicertBalitmoreInter -file /temp/microsoftintermediate.cer
+ 
+ 
+
+gsk8capicmd -cert -list -db -pw
+
+Administrative console port:-9063 Admin
+Administrative console port:-9063
+Administrative console secure port:-9046
+ 
+HTTP transport port:-9082
+HTTPS transport port:-9445
+Bootstrap port :- 2811
+Soap connector port:- 8881
+
+HA453.jar is the executable file which is a IBM Heap Analyzer
+ jca457.jar file is an executable Java archive used by IBM support teams, specifically IBM Thread and Monitor Dump Analyzer for Java (TMDA). It is a diagnostic tool designed to analyze Java thread dumps (javacore) and monitor dumps to identify performance bottlenecks, deadlocks, and hung threads in IBM WebSphere Application Server environments. 
+
+
+Kill -3 PID ->  it will generate a  Thread dump (Time interval of 10 to 15 secs)
+Kill -9 PID -> Force Immediate Terminitaion
+Kill -15 PID -> Attempt a clean shutdown
+kill -3 PID	SIGQUIT	Thread dump (Java) ✅
+kill -9 PID	SIGKILL	Forcefully kill process ❌
+kill -15 PID	SIGTERM	Graceful shutdown
+kill -HUP PID	SIGHUP	Reload config (varies by app)
+
+
+
+Browser request to Appserver 
+
+End user -> DNS-> Load Balancer -> Webserver-> Plugin ->Appserver -> Database
+
+Websphere installation steps:-
+=======================================
+umask 022
+
+Redhat Enterprise Linux :- 8.10 / Kernel version :- 4.18
+Tomcat version:-
+Apache Version:-
+Windows OS Version :- 10.0.20348
+IIS version :- 8.5, 10
+Websphere console secure port :9043
+Websphere console non secure port :9060
+Soap connector port :- 8879
+http:- 80
+https:- 443
+Java version in websphere 8.5:- 6/7
+Java version in websphere 8.5:- 8/9
+
+To  extract the EAR/WAR file
+Jar -xvf bank.ear/war
+
+To create the ear/war file
+Jar -cvf bank.ear/war
+
+./addNode.sh Hostname of DMGR 8879(Soap Connector port no of DMGR)
+
+http://DMGRhostname:9060/ibm/console -> Non secure
+https://DMGRhostname:9043/ibm/console -> Secure
+
+
+
+IBM Installation Manager agent Installation command:-
+
+./imcl install com.ibm.cic.agent -repositories /root/ibm/was/IM/repository.config -acceptLicense -showProgress
+
+/imcl listAvailablePackages -repositories /opt/IBM/was/repository.config
+com.ibm.websphere.ND.v85
+
+ 
+1. /Opt/IBM/Websphere/InstallationManager/Eclipse/tools
+./imcl install IBm WAS NDTRIAL 8.5.10.5.0134798 -repositories /opt/IBM/was/java/repository.config -installationDirectory /Opt/IBM/Websphere/Appserver -AcceptLicense
+-showProgress
+ 
+./VersionInfo.sh
+
+IHS :- 
+	
+	1. ./imcl listAvailablePackages \
+	-repositories /software/IHS/repository.config
+	Output :-  com.ibm.websphere.IHS.v85
+	
+	
+	2. ./imcl install com.ibm.websphere.IHS.v85 \
+	-repositories /software/IHS/repository.config \
+	-installationDirectory /opt/IBM/HTTPServer \
+	-sharedResourcesDirectory /opt/IBM/IMShared \
+	-properties user.ihs.httpPort=80 \
+	-acceptLicense \
+	-showProgress
+	
+	
+	
+	3. /opt/IBM/HTTPServer/bin/httpd -v
+	
+	4. /opt/IBM/HTTPServer/bin/versionInfo.sh
+
+Websphere Plugin :-
+
+
+	1. ./imcl install com.ibm.websphere.PLG.v85 \
+-repositories /software/IHS/repository.config \
+-installationDirectory /opt/IBM/WebSphere/Plugins \
+-sharedResourcesDirectory /opt/IBM/IMShared \
+-acceptLicense \
+-showProgress
+
+	
+	2. /opt/IBM/WebSphere/Plugins/bin/versionInfo.sh
+
+-> Verify listening ports :- 
+netstat -tulpn | grep java
+
+	3. Define the webserver in the console :-
+	4. Server-> server types->webserver-> webserver1
+	
+	Web Server Installation:
+	 /opt/IBM/HTTPServer
+	
+	Plug-in Installation:
+	 /opt/IBM/WebSphere/Plugins
+	
+	Port:
+	 80 or 443
+	
+	Administration Port:
+	 8008 (if configured)
+	
+	User/Password:
+	 IHS OS Account
+	
+	-> Generate plugin -> After that it will create a file plugin-cfg.xml file in the 
+	/opt/IBM/WebSphere/Plugins/config/webserver1/
+	
+	-> Propagate plugin -> 
+	This copies the generated plugin-cfg.xml from the DMGR to the IHS server.
+	
+	Configure httpd.conf ->
+	vi /opt/IBM/HTTPServer/conf/httpd.conf
+	
+	LoadModule was_ap24_module \
+	
+	/opt/IBM/WebSphere/Plugins/bin/64bits/mod_was_ap24_http.so
+	
+	WebSpherePluginConfig \
+	/opt/IBM/WebSphere/Plugins/config/webserver1/plugin-cfg.xml
+	
+	Restart IHS server
+	
+	
+Java Update:-
+ 
+2. ./ManageSDK.sh -listAvailables
+    list of java sdk's will be available and in that we need to select the versions .
+    ./ManageSDK.sh -enableprofileAll -sdkname 1.7.0.1  
+                        or
+    login to console and go to servers-> websphere application servers-> server1 -> serverinfrastructure-> javasdk-> select the java version and
+    click on make default.
+
+
+
+-> Install DMGR:-
+Cd /opt/IBM/Websphere/Appserver/bin/
+./manageprofiles.sh -create -profilename dmgr01 -templatepath /opt/IBM/WebsphereAppserver/profiletemplates/dmgr/ -servertype Deployment_manager -hostname DIDCtest
+
+-> To check the port of running 
+Cat /opt/IBM/Websphere/Appserver/Profiles/dmgr01/logs/Aboutthisprofile.txt
+
+Create two custom profiles to federate (Custom profile1 & Custom Profile2)
+
+->Install Custom Profile:-
+./manageprofiles.sh -create -profilename customprofile-templatepath /opt/IBM/WebsphereAppserver/profiletemplates/managed/
+
+
+-> Federate customer profiles in to Dmgr:-
+
+./addNode.sh dmgr hostname 8879 -conntype soap -includeapps
+
+
+->Create Cluster :- (Customerprofile1 ,JVM1 & Customerprofile2,JVM2)
+In the dmgr console Go to -> Servers->clusters->Websphere application server clusters->Click on new->cluster name(Cluster1) ->enable both the parameters( perferlocal & Configure http sessionmemory to memoryreplication) -> Next ->Member name(JVM1)->selectnode-> Custome profilenode1->Click next->Membername (JVM2)->select node-customprofilenode02->Add member->next->finish->synchronize changes with nodes->save
+
+Start the cluster 
+
+
+Integrate IHSwebserver in to DMGR (Before creating webserver choose the node from system administration ->nodes-> Addnode->unmanaged node->next->general properties->name(IHSWebserver)->hostname->platformtype->apply->ok->review->synchronize nodes->ok)
+
+-> console->servers->servertypes->webserver-> new->IHSWebserver->server name->Type(IBM HTTPSERVER)->next->Next(properties are shown-port,webserver installation location, plugin location,administrative port,username,password)->next->Finish->Review->Synchronize nodes->ok
+
+Configure plugin-cfg.xml file in to webserver configuration
+Webserver/conf/httpd.conf (webspherepluginconfig /opt/IBM/Websphere/Plugins/config/apachewebserverIHS)
+
+Start the webserver from the command line , once started webserver -> generate plugin and propagate plugin
+
+
+Create Application server profile:-
+
+->Install Custom Profile:-
+./manageprofiles.sh -create -profilename Applicationserver01 -templatepath /opt/IBM/WebsphereAppserver/profiletemplates/default/
+
+Start the server -> cd /websphere/appserver/profiles/Applicationserver01/bin
+./startserver.sh server1
+
+FIX PACKS :- 
+
+Upgrade fixpack from 8.5.5000 to 8.5.5010
+
+Cd /opt/IBM/InstallationManager/eclipse/tools/
+./imcl listavailablepackages -repositories /root/was/was-fixpack/repository-config
+
+./imcl install com.ibm.websphereND.v8.5.5010.20160721.0036 -repositories /root/was/was-fixpack/repository-config -installationdirectory /opt/IBM/websphere/Appserver  -acceptlicense -showprogress
+
+
+Upgrade jdk from java1.6 to 1.7
+
+Cd /opt/IBM/InstallationManager/eclipse/tools/
+./imcl listavailablepackages -repositories /root/was/java/repository-config
+
+./imcl install com.ibm.webspherey.IBMJAVA.v71_7.1.3030.20160224_1952 -repositories /root/was/java/repository-config -installationdirectory /opt/IBM/websphere/Appserver 
+
+To check the jdk version :-
+/opt/IBM/websphere/appserver/bin
+./managesdk.sh -listavailable
+
+Two ways to enable JDK from console and command prompt:-
+
+To enable upgraded jdk version use the below command
+Cd /opt/IBM/websphere/appserver/bin
+./managesdk.sh -enableprofileAll -sdkName 1.7.1_64
+
+
+Login to console 
+->servers->servertypes->websphereapplicationserver->server1->javasdks->select the latest jdk version ->makedefault->review->sunchronizenodes->ok
+
+
+Configure datasource:-
+	1. Install db2 
+	2. Unizip the tar file 
+	3. Tar -zxf v11.1_linux64_expc.tar.gz
+Isntallation steps:-
+./db2setup -r /opt/db2/expc/db2/linuxamd64/samples/db2expc.rsp
+
+
+Configure JDBC :-
+Console->resources->jdbcproviders->select cell level->new->databasetype db2->providertype->db2 universal JDBC driver provider -> implementation type - connection pool data source->db2 universal JDBC driver->next ->class path -update the jar files location (/opt/jdb2jars/db2jcc.jar & db2jcc_license_cu.jar & db2jcc_license_cisuz.jar)-> directory location (/opt/jdb2jars)->native library path (/opt/jdb2jars) ->next->finish->review->save
+ 
+Next data source -> create datasouce  (Create authentication alias)
+Select cell name->data source name->jndi name->next->select an existing JDBC provide->next->driver type, database name, server name, port number ->next->global j2cauthentication alias->
+New->Alias, userid, password,description->Apply->ok
+Select the authentication alias and apply
+
+Connect database and test the connection 
+create datasouce
+Select cell name->data source name->jndi name->next->select an existing JDBC provide->next->driver type, database name, server name, port number ->next->Component managed authentication alias , container managed authentication alias->
+New->Alias, userid, password,description->Apply->ok
+
+Test the connection
+
+
+
+JMS (Message provider):-
+	1. Create a service Bus
+	2. Create a queue (destination)
+	3. Connection factory & JNDI
+	4. Web application (send & recieve)
+
+Login to console -> service integration->buses->new->busname->finish->review->save
+
+Assign it to application server profile :-
+
+.click on sample bus in buses :-
+
+Service integration ->buses->sample buses->bus members->Add->select server ->next->next->finish->review->save
+
+Destination :-
+
+Login to console -> service integration->buses->busname->destination type->queue->identifier, description->busmember->next->finish->review->save
+
+Resouirces->JMS->connection factories->cell level scope->new->default message provider->ok->name, jndiname->bustype ->ok->review->finish
+
+Resources->JMS->Queue->Cell->new->Default message provider->ok->Name, JNDI name, Description ,busname, Queue name ->ok->review->save
+
+
+
+	
+
+IHS & Websphere plugin-Certificate path and commands:-
+==============================================================
+Default IHS SSL directory
+/opt/IBM/HTTPServer/conf/
+
+1. ihs.kdb (Key Database File) 
+• Purpose: The primary keystore for IHS, typically in CMS format. It stores personal certificates (private/public key pairs) for the server's identity and signer certificates (root/intermediate) to trust other systems.
+• How it Works: During an SSL handshake, IHS uses the private key stored in this database to decrypt requests from clients, ensuring secure communication.
+• Management: Modified using IBM Key Management utility (ikeyman) or command-line GSKit. 
+Sharptree +4
+2. ihs.sth (Stash File) 
+• Purpose: A stash file stores the encrypted password for the ihs.kdb file.
+• How it Works: Because IHS restarts automatically, it cannot prompt for a user to type the KDB password. The .sth file enables the server to log in to the key database automatically at startup.
+• Security Note: If this file is deleted, SSL will fail to initialize. It must be protected with appropriate file permissions. 
+IBM +4
+3. ihs.rdb (Request Database File) 
+• Purpose: A temporary database that stores certificate signing requests (CSRs) that have been created but not yet fulfilled by a Certificate Authority (CA).
+• How it Works: When you generate a new key pair, the temporary request is saved in the .rdb file. Once the signed certificate from the CA is received (imported) into the .kdb file, the corresponding request is removed from the .rdb file, linking the new certificate with the private key. 
+Stack Overflow +1
+Summary of How They Work Together
+1. Creation: A new keystore is generated (.kdb) with an associated password stashed (.sth).
+2. Request: A certificate request is created, temporarily creating an .rdb file.
+3. Receive: The CA signs the request. The certificate is received into the .kdb.
+4. Enabling: The httpd.conf points to ihs.kdb and ihs.sth to enable SSLEnable. 
+HCLSoftware +3
+
+
+
+Common SSL Files
+File	Purpose
+ihs.kdb	Key database (certificate store)
+ihs.sth	Stash file (encrypted password)
+ihs.rdb	Certificate request database
+
+
+
+Plugin Certificate Path 
+/opt/IBM/WebSphere/Plugins/
+
+Plugin keystore location
+/opt/IBM/WebSphere/Plugins/etc/plugin-key.kdb
+
+Supporting files 
+
+plugin-key.sth
+plugin-key.crl
+
+
+Plugin Config location
+/opt/IBM/WebSphere/Plugins/config/<webserver_name>/plugin-cfg.xml
+
+
+List certificates in IHS KDB
+
+
+gskcapicmd -cert -list \ -db /opt/IBM/HTTPServer/conf/ihs.kdb \ -stashed
+
+
+Create CSR - Certificate Signing Request
+
+create \ -db ihs.kdb \ -stashed \ -label ihs_ssl \ -file ihs.csr
+
+
+Import Server Certificate
+
+gskcapicmd -cert -receive \ -db ihs.kdb \ -stashed \ -file servercert.arm
+
+
+Import Root/ Intermediate CA Certificate
+
+gskcapicmd -cert -add \ -db ihs.kdb \ -stashed \ -label rootCA \ -file rootCA.arm \ -trust enable
+
+
+WebSphere Plugin Certificate Commands
+🔹 List Plugin Certificates
+
+
+gskcapicmd -cert -list \ -db /opt/IBM/WebSphere/Plugins/etc/plugin-key.kdb \ -stashed
+
+
+Import WAS signer certificate in to plugin 
+
+gskcapicmd -cert -add \ -db plugin-key.kdb \ -stashed \ -label WAS_Signer \ -file signer.arm \
+-trust enable
+
+
+After certificate changes - Mandatory steps
+
+Servers → Web Servers → <IHS> → Generate Plug-in 
+Servers → Web Servers → <IHS> → Propagate Plug-in
+
+
+Restart IHS 
+/opt/IBM/HTTPServer/bin/apachectl stop
+
+
+• “IHS certificates are managed using CMS .kdb files under /opt/IBM/HTTPServer/conf.”
+• “WebSphere plugin uses plugin-key.kdb under /opt/IBM/WebSphere/Plugins/etc.”
+• “After SSL or backend changes, plugin regeneration and propagation is mandatory.”
+
+Typical Problems 
+
+• SSL handshake failures
+• 503 Service Unavailable
+• Backend WAS HTTPS connection refused
+• GSK_ERROR_BAD_CERT issues in logs
+
+
+
+WAS interview uestions:-
+===============================
+ 
+1)       How do you configure LDAP in WAS?
+Log in to the WebSphere Application Server console and go to...
+Security | Global security
+Verify that administrative security and application security are enabled.
+ 
+Go to...
+User account repository | Federated repositories | Configure
+Add a new repository and configure the required repository.
+Click...
+ 
+Add Base entry to Realm
+ 
+...and specify the value of...
+ 
+Distinguished name of a base entry that uniquely identifies entries in the realm
+Click...
+Add Repository | LDAP Repository
+Give this repository a name and enter the values required to connect to the LDAP server.
+Under Additional Properties, click...
+LDAP entity types
+Configure the Group, OrgContainer, and PersonAccount properties.
+Save the configuration, log out, and restart the server.
+In the WebSphere Application Server console, map the security roles to users and groups.
+In the Configuration tab, select...
+Applications | WebSphere Enterprise applications | IBM_Application_Center_Services | Configuration tab | Details | Security role to user/group mapping
+For appcenteradmin and appcenteruser roles, select Map groups.
+This selection enables you to select users and groups inside the WebSphere user repository, including LDAP users and groups. The selected users can access the Application Center as appcenteradmin or appcenteruser. We can also map the roles to Special Subjects "All authenticated in application realm" to give everyone in the WebSphere user repository, including everyone registered in the LDAP registry, access to the Application Center.
+ 
+Repeat the procedure for IBM_Application_Center_Console. This time, selecting "IBM_Application_Center_Console instead of "IBM_Application_Center_Services".
+Click Save to save the changes.
+ 
+2)       Datasource prechecks
+Note Down the Websphere applications servers data source properties, JMS providers , JNDI details , Resource.xml will have all the details against updated datasource.
+ 
+3)       how  does datasource connect or how do we pull data from data source 
+An application retrieves a DataSource object from the JNDI naming space. After the DataSource object is obtained, the application code calls the getConnection() request on the data source to get a Connection object. The connection is obtained from a pool of connections.
+ 
+ 
+4)       Scenario based Scripting knowledge questions
+Example1, how to print 4th and 5th line in a file
+-                We can use AWK command with $print or sed -n '4p;5p' < file.txt
+Example2, How to change words from address to nickname in a file
+-                sed -i 's/address/nickname/g' filename
+ 
+ 
+5)       SSL certificate -  /Export from keystore/Generate CSR/ receive CA root certs from certificate Mgmt and import to keystore/ replace in server
+
+6)       When application is deployed , apart from versioninfo.sh where we can check application version.
+ 
+Executing VersionInfo.sh
+Executing genVersionReport.sh
+Using Wsadmin scripting command
+Using Admin console
+Viewing SystemOut.logs
+ 
+7)       Were you involved in any scrum call and any task assigned to you and what are they.
+They should answer with what task they have assigned with and how did they perform it.
+ 
+8)       WAS installation 
+Was installation can be done in various ways. GUI, silent and through IMCL commands (with installation manager) 
+ 
+9)       what is the where we can notice certificate update.
+To Verify the Changes Open the Admin Console and check the default certificate SSL certificate and key management > Keystores and certificates > celldefaultkeystore/Nodedefaultkeystore > personal certificate > click default You will see key size changed from 1024 to 2048 and also algorithm from SHA1withRSA to SHA256withRSA
+ 
+10)    Talk about issue you faced -  candidate should speak about issue he faced during his support
+ 
+11)    How to deploy EAR deployment through Wsadmin script.
+$AdminApp install "location_of_ear.ear" {-node nodeName -cell cellName -server serverName}
+ 
+ 
+12)    If ear is deployed and ear didnt comeup or ear deployment is not reflcting in one of the server , how to fix or troubleshoot.
+By checking logs, restart servers, check the ear version and node sync should if fix the issue
+ 
+13)    If server is up and running in backend and in console it is showing down, what is the process we need to follow or fix.
+Restart Node, check logs , take thread and analyse it and force kill the jvm
+ 
+14)    Any tool that if you are aware of and how it performs.
+For example in citi side -  CAS/Bladelogic/RLM/IAP
+ 
+15)    How to deploy an application in WebSphere?
+ 
+There are three possible ways to deploy.
+ 
+Hot deployment – copy the application file into the application directory. This is good for the non-production environment and not recommended for production.
+ 
+DMGR – You can deploy an application through DMGR by going to Applications >> New application
+ 
+Scripts – You can develop wsadmin scripts or ant tasks for application deployment.
+ 
+16)    What is node sync?
+ 
+IBM WAS stores the entire configuration in a central repository called “Master repository,” and every node will have the local repository.
+ 
+17)    When you make any changes to the node through DMGR, you must sync it, so configuration is pushed to respective node’s server.
+ 
+Sync always happens from master to local repository, so it’s one-way communication.
+ 
+18)    How to take WAS configuration backup without stopping the DMGR?
+Go to DMGR profile and bin folder
+Execute ./backupConfig.sh -nostop to take a backup
+ 
+19)    How to generate and propagate the plugin?
+Login into WAS Administrative console
+Go to Servers >> Web Servers
+Select the server and click on “Generate” & “Propagate” button.
+ 
+20)    What is the session affinity?
+Session affinity in another word is persistence session. Having session affinity allow a request to bind with single JVM. It means the returning request will always be routed to the same JVM.
+ 
+21)    How do you connect Web Server to WAS?
+There are two ways to connect to WAS.
+Using plugin – this is the recommended method to install WAS plugin on a web server.
+Using ProxyPass – if you are using Apache and don’t want to use the plugin then you can connect to WAS JVM by ProxyPass directive.
+
+Database test connection from websphere console :-
+========================================================
+Oracle connectivity from WebSphere is tested using the ‘Test Connection’ option on the JDBC Data Source in the admin console. At OS level, tnsping and sqlplus are used to verify network and DB access.”
+
+
+• Login to WAS Admin Console
+• Navigate to:
+Resources → JDBC → Data sources
+1. Select your Oracle Data Source
+2. Click “Test Connection”
+✅ If successful:
+Test Connection Successful
+
+
+2. Command-Line Test via wsadmin (Backend / Automation)
+Command:
+./wsadmin.sh -lang jython
+
+print AdminControl.testConnection('OracleDS'
+
+Output:
+Connection test successful
+
+
+3. Network-Level Test from WebSphere Server (Important)
+This checks connectivity to Oracle, not JDBC auth.
+Check listener reachability:   tnsping ORCL
+
+OR
+
+nc -vz oracle-hostname 1521
+
+Expected:
+Connection to oracle-hostname 1521 port [tcp/*] succeeded
+Confirms:
+	• Network
+	• Firewall
+	• Oracle Listener
+
+4. sqlplus Test from WAS Host (Very Common in Prod)
+Run from the same server where WebSphere runs.
+
+sqlplus username/password@//oracle-host:1521/SERVICENAME
+
+If connected:
+
+Connected to:
+Oracle Database 19c
+
+Confirms:
+	• DB credentials
+	• Service name/SID
+	• Listener health
+
+5. JDBC Ping via WebSphere Logs (Indirect)
+tail -f $WAS_HOME/profiles/*/logs/SystemOut.log
+Look For :-   DSRA8200I: Database connection established
+
+or error:
+ORA-12514 / ORA-12541
+📌 Useful during startup issues
+
+
+
+Quick Comparison (What tests what)
+Method	Tests
+Test Connection (Console)	Full JDBC config
+wsadmin test	JDBC backend
+tnsping	Listener / Network
+sqlplus	DB authentication
+netcat (nc)	Firewall / Port
+
+
+Linux questions:-
+==========================
+Red Hat Enterprise Linux release 8.10
+WildFly 41 
+Tomcat 9.10
+Windows version 
+10.0.20348
+IIS version 10 /8.5
+Java version 8.0144
+Openjdk 17.0.19
+
+
+Command line installation steps:-
+===================================
+
+Prerequisites
+• Linux server (RHEL/CentOS/SUSE)
+• Root or installation user access
+• IBM Installation Manager (IM) 1.8.5 or later
+• WAS ND V9 repository extracted on the server
+• IBM Java SDK repository (if required)
+Verify OS and Kernel
+
+
+
+Shell
+cat /etc/redhat-release
+uname -r
+Create Installation Directories
+
+
+
+Shell
+mkdir -p /opt/IBM
+mkdir -p /software/WAS9
+mkdir -p /software/IM
+Set Correct UMASK
+
+
+umask 022
+
+Step 1: Install IBM Installation Manager (Silent Mode)
+Extract Installation Manager package:
+
+
+
+Shell
+cd /software/IM
+unzip agent.installer.linux.gtk.x86_64*.zip
+Install silently:
+
+
+
+Shell
+./installc \
+-acceptLicense \
+-log /tmp/IMInstall.log
+Verify installation:
+
+
+/opt/IBM/InstallationManager/eclipse/tools/imcl version
+
+Step 2: Verify Available WAS Packages
+Navigate to IM tools:
+
+cd /opt/IBM/InstallationManager/eclipse/tools
+List available packages:
+
+./imcl listAvailablePackages \
+-repositories /software/WAS9/repository.config
+Expected output:
+
+
+
+Plain Text
+com.ibm.websphere.ND.v90
+Step 3: Install WebSphere ND V9
+Install WAS ND silently:
+
+
+./imcl install com.ibm.websphere.ND.v90 \
+-repositories /software/WAS9/repository.config \
+-installationDirectory /opt/IBM/WebSphere/AppServer \
+-sharedResourcesDirectory /opt/IBM/IMShared \
+-acceptLicense \
+-showProgress
+If installing a specific fix pack version:
+
+
+./imcl install com.ibm.websphere.ND.v90_9.0.5.x \
+-repositories /software/WAS9/repository.config \
+-installationDirectory /opt/IBM/WebSphere/AppServer \
+-acceptLicense \
+-showProgress
+ibm+1
+
+Step 4: Verify Installation
+
+
+cd /opt/IBM/WebSphere/AppServer/bin
+./versionInfo.sh
+Example output:
+
+IBM WebSphere Application Server ND 9.0.x
+
+Step 5: Create Deployment Manager Profile
+
+
+
+Shell
+cd /opt/IBM/WebSphere/AppServer/bin
+Create DMGR profile:
+
+./manageprofiles.sh -create \
+-profileName Dmgr01 \
+-profilePath /opt/IBM/WebSphere/AppServer/profiles/Dmgr01 \
+-templatePath /opt/IBM/WebSphere/AppServer/profileTemplates/management \
+-nodeName DmgrNode01 \
+-cellName Cell01 \
+-hostName server01.company.com
+
+
+Step 6: Start Deployment Manager
+
+cd /opt/IBM/WebSphere/AppServer/profiles/Dmgr01/bin
+ 
+./startManager.sh
+Check status:
+
+
+./serverStatus.sh -all
+
+Step 7: Verify DMGR Console
+Check ports:
+
+
+
+Shell
+cat /opt/IBM/WebSphere/AppServer/profiles/Dmgr01/logs/AboutThisProfile.txt
+Default console URLs:
+
+
+
+Plain Text
+https://hostname:9043/ibm/console
+Administrative SOAP Port:
+
+8879 or 8880 (depends on profile creation)
+
+Step 8: Create Custom Node Profile
+On each application server:
+
+./manageprofiles.sh -create \
+-profileName AppSrv01 \
+-profilePath /opt/IBM/WebSphere/AppServer/profiles/AppSrv01 \
+-templatePath /opt/IBM/WebSphere/AppServer/profileTemplates/managed
+
+Step 9: Federate Node to DMGR
+
+cd /opt/IBM/WebSphere/AppServer/profiles/AppSrv01/bin
+
+./addNode.sh <DMGR_HOSTNAME> 8879 \
+-conntype SOAP \
+-includeapps
+
+Example:
+
+./addNode.sh dmgr01.company.com 8879 \
+-conntype SOAP \
+-includeapps
+
+
+Step 10: Start Node Agent
+
+./startNode.sh
+
+
+./serverStatus.sh -all
+
+Useful Verification Commands
+Check Installed Packages
+
+/opt/IBM/InstallationManager/eclipse/tools/imcl \
+listInstalledPackages
+Check WebSphere Version
+
+/opt/IBM/WebSphere/AppServer/bin/versionInfo.sh
+Check Running Processes
+
+ps -ef | grep java
+Check Listening Ports
+
+netstat -tulpn | grep java
+or
+
+ss -tulpn
+
+Start/Stop Commands
+Start DMGR
+
+startManager.sh
+Stop DMGR
+
+stopManager.sh
+
+Start Node Agent
+startNode.sh
+
+Stop Node Agent
+stopNode.sh
+
+Start Application Server
+startServer.sh server1
+
+Stop Application Server
+stopServer.sh server1
+
+
+Websphere -certificates:-
+=================================
+• Create CSR certificate and send it to the CA authority
+
+
+In a typical WebSphere Application Server Network Deployment (WAS ND) + IBM HTTP Server (IHS) environment, certificate updates are usually required in 4 to 7 key locations, depending on your SSL architecture.
+1. WebSphere ND Certificate Locations
+The most common keystores/truststores are:
+Location	Purpose
+CellDefaultKeyStore	Personal/Server certificate for the cell
+CellDefaultTrustStore	Root CA, Intermediate CA, Signer certificates
+NodeDefaultKeyStore	Node-level server certificate
+NodeDefaultTrustStore	Trusted signer certificates
+Custom KeyStore (if configured)	Application-specific SSL certificates
+Common WebSphere certificate types include Personal Certificates, Signer Certificates, Root CA Certificates, and Intermediate CA Certificates stored in the Cell and Node keystores/truststores.
+2. IBM HTTP Server (IHS) Certificate Locations
+For IHS SSL configuration:
+File	Location	Purpose
+ihs.kdb	/opt/IBM/HTTPServer/conf/	Main IHS certificate database
+ihs.sth	/opt/IBM/HTTPServer/conf/	Stash file containing encrypted password
+ihs.rdb	/opt/IBM/HTTPServer/conf/	CSR request database
+These files are normally used when renewing or replacing the public SSL certificate on IHS.
+3. WebSphere Plugin Certificate Locations
+If SSL is enabled between IHS and WebSphere backend servers:
+File	Location
+plugin-key.kdb	/opt/IBM/WebSphere/Plugins/etc/
+plugin-key.sth	/opt/IBM/WebSphere/Plugins/etc/
+plugin-key.crl	/opt/IBM/WebSphere/Plugins/etc/
+The WebSphere plugin keystore is used to trust the WebSphere backend certificates.
+
+Typical Production Certificate Renewal Checklist
+When a new CA-signed certificate is implemented, you generally update:
+1. IHS ihs.kdb
+2. Plugin plugin-key.kdb
+3. CellDefaultTrustStore
+4. NodeDefaultTrustStore
+5. CellDefaultKeyStore (if WebSphere HTTPS is used)
+6. NodeDefaultKeyStore (if node-level SSL is used)
+After updating plugin-related certificates:
+• Generate Plugin
+• Propagate Plugin
+• Restart IHS
+• Synchronize Nodes (if required)
+Interview Answer
+"In a WebSphere ND and IHS environment, certificates are typically updated in 6 major locations: CellDefaultKeyStore, CellDefaultTrustStore, NodeDefaultKeyStore, NodeDefaultTrustStore, IHS ihs.kdb, and Plugin plugin-key.kdb. Depending on the application architecture, additional custom keystores or truststores may also require certificate updates."+1
+
+
+
+
+
+Based on your enterprise notes in Certificates and IHS & WebSphere Plugin – Certificate Path and Commands, below is a practical production certificate renewal procedure for each location.+1
+
+
+
+1. CellDefaultKeyStore Renewal (DMGR)
+Purpose: Updates the WebSphere server's personal certificate used for HTTPS/Admin Console SSL.
+Steps
+1. Login to DMGR Admin Console.
+2. Navigate to:
+Security → SSL certificate and key management
+
+3. Open:
+Key stores and certificates
+4. Select:
+CellDefaultKeyStore
+5. Create CSR or receive a CA-signed certificate.
+6. Import:
+• Server Certificate
+• Intermediate CA Certificate
+• Root CA Certificate
+7. Set the new certificate as the default certificate.
+8. Save changes.
+9. Synchronize nodes.
+10. Restart DMGR during the planned maintenance window.
+
+2. CellDefaultTrustStore Renewal
+Purpose: Stores trusted Root and Intermediate CA certificates.
+Steps
+1. Go to:
+Security → SSL certificate and key management
+
+2. Select:
+CellDefaultTrustStore
+3. Import:
+• Root CA
+• Intermediate CA
+• External Signer Certificates
+4. Verify certificates appear under:
+Signer Certificates
+5. Save configuration.
+6. Synchronize Nodes.
+
+3. NodeDefaultKeyStore Renewal
+Purpose: Node Agent SSL certificate.
+Steps
+1. Navigate:
+Security → SSL certificate and key management
+
+2. Open:
+NodeDefaultKeyStore
+1. Import new server certificate.
+2. Import certificate chain if required.
+3. Replace existing default personal certificate.
+4. Save configuration.
+5. Synchronize node.
+6. Restart Node Agent.
+
+4. NodeDefaultTrustStore Renewal
+Purpose: Maintains trusted certificates for node-level communication.
+Steps
+1. Access:
+NodeDefaultTrustStore
+2. Import:
+• Root CA
+• Intermediate CA
+• Required signer certificates
+3. Save configuration.
+4. Perform:
+Full Resynchronize
+5. Restart node agent if required.
+
+5. IBM HTTP Server (IHS) Certificate Renewal
+Certificate Database
+
+
+
+Shell
+/opt/IBM/HTTPServer/conf/ihs.kdb
+`
+
+Step 1 - Take Backup
+
+
+
+Shell
+cd /opt/IBM/HTTPServer/conf
+cp ihs.kdb ihs.kdb.bkp
+cp ihs.sth ihs.sth.bkp
+``
+Step 2 - Verify Existing Certificates
+
+
+
+Shell
+gskcapicmd -cert -list \
+-db ihs.kdb \
+-stashed
+``
+
+Step 3 - Create CSR (if required)
+
+
+
+Shell
+gskcapicmd -certreq -create \
+-db ihs.kdb \
+-stashed \
+-label ihs_ssl \
+-file ihs.csr
+
+Step 4 - Import Root CA
+
+
+
+Shell
+gskcapicmd -cert -add \
+-db ihs.kdb \
+-stashed \
+-label RootCA \
+-file rootCA.arm \
+-trust enable
+
+Step 5 - Import Intermediate CA
+
+
+
+Shell
+gskcapicmd -cert -add \
+-db ihs.kdb \
+-stashed \
+-label IntermediateCA \
+-file intermediate.arm \
+-trust enable
+Step 6 - Receive Server Certificate
+
+
+
+Shell
+gskcapicmd -cert -receive \
+-db ihs.kdb \
+-stashed \
+-file servercert.arm
+
+Step 7 - Restart IHS
+
+
+
+Shell
+/opt/IBM/HTTPServer/bin/apachectl stop
+/opt/IBM/HTTPServer/bin/apachectl start
+
+6. WebSphere Plugin Certificate Renewal
+Plugin Keystore
+
+
+
+Shell
+/opt/IBM/WebSphere/Plugins/etc/plugin-key.kdb
+
+Backup
+
+
+
+Shell
+cp plugin-key.kdb plugin-key.kdb.bkp
+cp plugin-key.sth plugin-key.sth.bkp
+Verify Certificates
+
+
+
+Shell
+gskcapicmd -cert -list \
+-db /opt/IBM/WebSphere/Plugins/etc/plugin-key.kdb \
+-stashed
+
+Import WAS Signer Certificate
+
+
+gskcapicmd -cert -add \
+-db plugin-key.kdb \
+-stashed \
+-label WAS_Signer \
+-file signer.arm \
+-trust enable
+
+Generate and Propagate Plugin
+After any plugin certificate change:
+1. Admin Console:
+Servers → Web Servers → <IHS>
+
+2. Click:
+Generate Plug-in
+3. Click:
+Propagate Plug-in
+
+Restart IHS
+
+
+
+Shell
+apachectl stop
+apachectl start
+
+Production Validation Checklist
+After all renewals:
+Verify WebSphere
+
+
+
+Shell
+openssl s_client -connect hostname:9443
+Verify IHS
+
+
+
+Shell
+openssl s_client -connect hostname:443
+Verify Plugin Connectivity
+Check:
+
+
+
+Shell
+SystemOut.log
+http_plugin.log
+error_log
+Check Expiry Dates
+
+
+
+Shell
+echo | openssl s_client -connect hostname:443 2>/dev/null | openssl x509 -noout -dates
+Interview Answer
+"In a WebSphere ND environment, certificate renewal is generally performed in CellDefaultKeyStore, CellDefaultTrustStore, NodeDefaultKeyStore, NodeDefaultTrustStore, IHS ihs.kdb, and Plugin plugin-key.kdb. The process involves backing up the keystore, importing Root CA, Intermediate CA, and server certificates, synchronizing nodes, generating and propagating the plugin, and restarting the affected services."
+
+
+
+
+
+Interview questions & Answers:-
+================================
+what data it has httpd.conf file in the IHS server ?
+1. Server Ports
+2. Server Name
+3. Document Root
+4. SSL Configuration
+5. WebSphere Plugin Configuration
+6. Virtual Hosts
+7. Logging Configuration
+8. Security Controls
+9. Module Loading
+10. URL Rewrites and Redirects
+
+what data it has Plugin-cfg.xml file in the Plugins ?
+1. WebSphere Cluster Information
+2. Application Server Members
+3. URI Groups
+4. Virtual Hosts
+5. Route Definitions
+6. Load Balancing Configuration
+7. Session Affinity (Sticky Sessions)
+8. SSL Backend Communication
+
+static and dynamic requests doing with the load balancer ?
+Static and dynamic requests differ based on whether the server processes logic and queries a database or simply delivers a pre-built file.
+Static request:- A request for a file whose content stays identical for every user.
+Server Action: The server finds the file (HTML, CSS, image) and sends it directly. No logic runs.
+Examples: Requesting logo.png, about.html, or a CSS stylesheet
+
+Dynamic request:- A request whose output depends on user input, time, location, or authentication state.
+The server runs backend code (Node.js, Python, PHP), queries a database, and assembles the HTML on the fly.
+Examples: Requesting profile?user=123, submitting a checkout form, or fetching a live Twitter/X feed.
+
+
+Client-> Load Balancer-> IHS-> Plugin-cfg.xml-> Cluster1
+									|
+									Cluster2		Jvm1,Jvm2,JVM3
+									|
+									Jvm1,Jvm2,JVM3
+
+
+what is a rollout update in websphere console ?
+A rolling update (or rollout update) replaces old app versions with new ones gradually to prevent service outages. 
+Core Uses:-
+Zero downtime: Traffic keeps flowing to working instances while others update in the background.
+Early error catch: If a bug exists in the new code, only a small batch of traffic hits it first.
+Quick safety recovery: Revert back to the working version immediately if a failure happens.
+
+
+GC:- Garbage collection (GC) is an integral part of the Java Virtual Machine (JVM) as it collects unused Java heap memory so that the 
+application can continue allocating new objects.
+
+Types of GC:-
+1. Optimize for throughput(optthruput) Garbage Collection.
+2. Optimize for pause time(optavgpause) Garbage Collection.
+3. Balanced Garbage Collection
+4. Generational(gencon) Garbage Collection:-
+The Generational policy uses two Java heaps, one for short-lived objects which is called as nursery heap and one for longer-lived objects 
+which is called as tenured heap. The two heaps can garbage collect independently, which improves overall efficiency.
+This is the default GC in WAS 8.
+
+
+
+
+Heap Memory:-This is the space allocated in jvm to store heap objects . It is divided in to two parts.
+1. old generation -> Is called major garbage collector
+2. Young generation  -> Is called minor garbage collector
+
+
+
+Young generation again divided in to three parts .
+Edenspace
+Server-0
+Server-1
+
+
+
+Objects are created under edenspace and moved to either server 0 or server1 and then to the old generation.
+
+leak suspects will show us the leaked object info in the heap analyzer .
+
+Thread Dumps via WSCRIPT:-
+wsadmin>set jvm [$AdminControl completeObjectName type=JVM,process=server1,*]
+
+execute
+wsadmin>$AdminControl invoke $jvm dumpThreads
+
+Heap Dump :-
+
+wsadmin > Set JVM [$admin control complete object name type = jvm, preocess= server1 ,*]
+$Admincontrol invoke $objectName generate heap dump 
+
+
+200 -OK success 
+300 - UnAuthorized
+4xx client error – the request contains bad syntax or cannot be fulfilled. 
+404 → Context root/application issue
+ 500 → Application exception
+ 503 → JVM unavailable or server down
+ 504 → Backend timeout or hung thread
+ 302 → Authentication/login redirect
+ 403 → Security/authorization issue
+5xx server error – the server failed to fulfil an apparently valid request.
+100-continue - If the information from the request header is insufficient to resolve the response and the client 
+should proceed with sending the body.
+503 - the server is not ready to handle the request.-d
+504- The origin didn't respond before the request expired.
+
+Status Code				Common Root Cause
+200						Application working
+302						Redirect to login page
+401						Authentication failure
+403						Authorization issue
+404						Wrong context root / application stopped
+500						Application exception
+502						Plugin or reverse proxy issue
+503						JVM unavailable
+504						Backend timeout
+
+Connection Pool properties:- Connection pool contains Pre-defined connection objects. server will use existing connection object from the connection pool .  Once
+the transaction is completed , the connection object will be back to the pool .
+If we do not hava a connection pool for each and every request . A new connection will be created and once the transaction is completed the connection object
+will be closed and will be no more available.
+
+JDBC Provider:- it Specifies JDBC driver implementation classes to access vendor specific database. it also specifies the type of database 
+we are using and implementation type whether it is Connection pool datasource or XA datasource.
+
+DataSource:- it is a Unique name which holds info about DB server like DB Name,  host name of Db server , port no of DB type of DB & user credentials .
+
+Configure DB2 in Console :-
+1. Go to resource-> JDBC provider -> New -> DB Type as DB2-> Provider type as DB2 universal jdbc provider-> Implementation type as connection pool datasource
+-> Provide Name
+
+Creating Datasource:- resources-> Datasource-> Datasource name->JNDI name->select the jdbc provider which we created already ->driver type =4 ->
+DB name->hostname->port numner 50000
+
+URL Format:- protocol:SubProtocol:Type of Driver:Host name of DB : Port no of DB : DB name
+EG:- JDBC:DB2:Thin:Hostname:1521:XE
+
+Once the datasource is created a file named resource.xml file will be created at node level.
+
+JAAS -J2C authentication :- once the datasource is created click on the name of datasource (It will be a hyper link)
+Select New->Give Alias name->User id->password -> Alias will be created .
+Once the Alias is created , Map the alias in the Security Settings -> Component - managed authentication alias.
+
+
+Minimum Connection :- It specifies no of minimum connection objects to be maintained irrespective of the clients usage by default , 
+the value is set to 1.
+
+Maximum Connection :- It specifies up to what extent, the connection object can be created . By default tha max connection value is 10.
+
+Connection time out :- It specifies how long a request can wait for an connection object if the connection pool reacts to the max no of 
+connections. If a request do not get a connection object with in the specified time interval , it will throw an exception called connection wait time out exception.
+By default the value is 180 sec.
+
+unused time out :- This is the time out set for the unused connection objects that has to be disordered from the connection pool.
+
+Aged time:- Life time of a connection object with a particular request .
+
+Reap Time:-Its the time interval which indicates when the pool maintenance thread has to run across the connection pool.
+If the pool maintenance thread identifies any connection object matching to the paramters like unused,aged it will take the action against the connection objects.
+* Lesser the reap time, more will be accuracy.
+
+Collector Tool :- It gathers info about WAS installation and packages it in a .jar file . we can send the .jar file to IBM technical support
+to assist in determining and analyzing the problem. we can execute collector tool by using a command collector.sh .
+
+First failure data capture:- This tool preserves the information generated from a processing failure and runs control to the affected engined.
+It saves the captured data in a log file to analyse the problem.  FFDC runs in the background and collect events & errors that are occuring was runtime.
+Profile Home-> Logs-> FFDC
+
+
+-> SSL handshake types and how :-
+In a WebSphere ND and IHS environment, SSL generally occurs in two stages: Browser to IHS and Plugin to WebSphere. 
+The client validates the server certificate, negotiates a cipher suite, exchanges keys, and establishes an encrypted session. 
+IHS uses certificates stored in ihs.kdb, while communication between the WebSphere Plug-in and WAS relies on plugin-key.kdb and 
+the WebSphere keystores (CellDefaultKeyStore/NodeDefaultKeyStore) for trust and authentication.
+
+SSL Certificates:- 
+
+Importing Certificates :-
+--> wve/appserver/java/jre/bin/keytool -import -keystore /wve/appserver/profiles/appserver/etc/catwas7servertrustfile.jks -file DIGI_intermediate.crt
+-aliasdigicert -sha2 - secure -server -ca
+
+--> wve/appserver/java/jre/bin/keytool -import -keystore /wve/appserver/profiles/appserver/etc/catwas7servertrustfile.jks -file DIGI_Root.crt -alias digicert
+-global -root -ca
+
+Validating :-
+It should be 2 lines returning the digicert certificates
+
+
+EG:- Websphere/appserver/java/jre/bin/keytool -list -keystore /websphere/appserver/profiles/dmgr/etc/CatWas85serverTrustFile.jks | grep -i digicert -color
+
+
+OUTPUT:-
+digicert-global-root-ca, Aug 13 2015, trustedCertEntry,
+Digicert-sha2-secure-server-ca,Aug13 2015,trustedCertEntry.
+
+
+Root Certificate:- A root certificate is a digital certificate that belongs to the issuing Certificate Authority. It comes pre-downloaded in most
+browsers and is stored in “trust store.” The root certificates are closely guarded by CAs.
+
+Intermediate Certificate:- Intermediate certificates is a branch off root certificates . They act as mediater between the protected
+root certificates and the server certificates issued out to the public.
+
+Server Certificate:- The server certificate is the one issued to the specific domain the user is needing coverage for.
+
+
+GSK8CAPICMD -CERT -LIST -DB -PW
+
+
+/websphere_8/appserver/java/jre/bin/keytool... 
+
+/websphere_8/appserver/java/jre/bin/keytool -list -v -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks
+
+
+/websphere_8/appserver/java/jre/bin/keytool -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks -importcert -alias DigicertBalitmore -file /temp/microsoftroot.cer
+
+/websphere_8/appserver/java/jre/bin/keytool -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks -importcert -alias DigicertBalitmoreInter -file /temp/microsoftintermediate.cer
+
+
+
+gsk8capicmd -cert -list -db -pw
+======================================================================================================================
+1, Generate .kdb file using the below command .
+gsk7cmd -keydb -create -db SDBIUS3.kdb -pw testing123 -type cms -stash
+
+2. after executing above command it will generate 4 files .
+SDB.sth
+SDB.rdb
+SDB.kdb
+SDB.cr1
+
+3. After generating .kdb file Execute below root command .
+gsk7cmd -cert -add -file db-uat-root-ca-10.cer -db SDBIUS3.kdb -pw testing`23 -label Deutche bank AG CA 10 Root UAT -format binary
+
+4. After that execute server command 
+gsk7cmd -cert -add -file db-uat-root-ca-10.cer -db SDBIUS3.kdb -pw testing`23 -label Deutche bank AG CA 10 Server UAT -format binary
+
+5. Later generate Certificate 
+
+Websphere logs:-
+
+Colletor tool:- It gathers info about was installation and packages it in a .jar file . We can send the jar fileto IBM technical team to assist in determining and analyzing the problem . we can execute collector tool by using a command collector.sh.
+
+SystemOut.log - standard JVM output log
+• Indicates if the code running on the Application Server started and stopped successfully.
+• Destination and name are configurable.
+• Can be used for user messages.
+
+• SystemErr.log - standard JVM error log
+• Identifies exceptions thrown by the code running on the Application Server.
+• Destination and name are configurable.
+
+• startServer.log and stopServer.log
+• Describes the startup and shutdown of the Application Servers.
+
+• activity.log: events that show a history of activities
+• Use Log Analyzer to read output from this file.
+• Located at: logs
+
+• http_plugin.log - plug-in trace log
+• Errors and data from the Web server plug-in.
+
+• trace.log - This log contains detailed information about a particular activity. we can find detailed messages like which class is called by JVm and 
+which method is called by JVM . So that it is easy to pin point a failure.
+By default trace.log will be created under ->Profile -home->logs->server name
+• Destination and name are configurable.
+
+All WebSphere Application Server log files are under the logs directory,. 
+
+SystemOut.log and SystemErr.log are the default names for the JVM logs. They contain server and user 
+program information (sent by: System.out.xxx code in the program). 
+
+logs.
+startServer.log and stopServer.log can also be found under the logs directory. These files contain information logged by the server 
+as it starts up and shuts down.
+
+The activity.log file contains information about normal events that are occurring to the system. 
+For example, when a module is first accessed and loaded into the server container, or when a JSP is compiled, 
+or when requests are directed from the HTTP server to the Application Server. Activities such as these are 
+time stamped and recorded in the activity.log file. The activity.log file size can be set.
+
+The default value is 1024K, or 1 megabyte. The minimum size is 8K and maximum is 1048576K (1 gigabyte). 
+To do this, set the com.ibm.ws.ras.ActivityLogSize value in the logging.properties file in the properties directory.
+
+
+Browser request to app server:-
+
+Browser/end user -> DNS-> Load balancer->webserver->Plugins-> Appserver -> Database
+
+
+1. The Browser Initiates the Request The user interacts with a web page, triggering an HTTP or HTTPS request. 
+The browser resolves the domain name via DNS and sends the request over the network.
+
+2. The Web Server Intercepts the RequestIn a production environment, requests rarely go directly to the application server. 
+Instead, they hit an external Web Server—such as IBM HTTP Server (IHS)—sitting in the DMZ on standard ports like 80 (HTTP) or 443 (HTTPS).
+
+3. The WebSphere Web Server Plug-in Evaluates the RequestInside the Web Server sits a critical component called the WebSphere Web Server Plug-in 
+(mod_was_ap22_http.so or similar).The plug-in checks an XML configuration file called plugin-cfg.xml.
+This file contains a definition of all application contexts, virtual hosts, and URI routes mapped to WebSphere.
+
+Static Content:- If the request is for an image, a static HTML page, or CSS, the web server services it directly to save resources.
+ Dynamic Content: If the request matches a dynamic application path (like a Servlet or JSP URI), the plug-in intercepts the request to forward it.
+ 
+ 4. Routing and Load Balancing:-  Before forwarding the request, the plug-in handles traffic control:
+ Workload Management (WLM): If WebSphere is clustered, the plug-in uses algorithms (like round-robin) to determine which 
+ application server JVM clone should receive the request.
+ 
+ Session Affinity:- If the request contains a session cookie (JSESSIONID), the plug-in ensures the request is pinned to the exact  application server clone holding that user's session memory.
+ 
+ 5. Transport to the WebSphere Inbound Channel :- Once the destination application server is identified, the plug-in forwards the 
+ request over a specific TCP port (commonly port 9080 for HTTP or 9443 for HTTPS).On the WebSphere Application Server side, 
+ the Web Container Inbound Transport Chain receives the packet. 
+ This chain consists of:TCP Inbound Channel: Manages the network socket connection.
+
+ HTTP Inbound Channel: Parses the raw HTTP request payloads, headers, and private WAS headers sent by the plug-in.
+ Web Container Channel: Hands the prepared request data over to the internal container.
+ 
+ 6. Processing in the Web Container:- The internal Web Container acts as the final destination:
+ It instantiates the HttpServletRequest and HttpServletResponse objects.
+ It routes the payload directly to the deployed application's targeted Servlet, Enterprise JavaBean (EJB), or framework controller.
+ The business logic executes, contacts any backend databases if necessary, and compiles the response.
+ The response then travels back through the exact same pipeline in reverse to render on the client's browser.
+ 
+ 
+ 
+ 
+Difference between websphere V8 and V9.0 ?
+For a WebSphere Administrator, the most common comparison is WebSphere Application Server (WAS) 8.5.x vs WAS 9.0.x. 
+The major differences are summarized below.
+
+Feature	WebSphere 8.5.x															WebSphere 9.0.xJava EE Support	
+Java EE 6																		Java EE 7
+Java SDK - Java 6 / Java 7 / Java 8 (depending on fix pack)						Java 8 is the default and recommended SDK
+Liberty Profile	- Introduced in 8.5												Enhanced Liberty with cloud-native capabilities
+Cloud Support	- Limited														Better cloud and container integration
+Docker Support- 	Not native													Improved support for Docker and cloud deployments
+Security	- Standard security features										Enhanced security protocols and stronger TLS support
+Performance	- Good enterprise performance										Better startup time, memory utilization, and throughput
+Administration	- Traditional console administration							Improved administration and migration tools
+API Support	Older Java EE APIs													Added WebSocket, JSON-P, Batch Processing, Concurrency APIs
+Migration Tools	Basic															Enhanced configuration comparison and migration utilities
+
+
+Java Version Support
+
+For administrators, this is one of the most important differences:
+
+Version					Supported Java
+WAS 8.0					Java 6, Java 7
+WAS 8.5					Java 6, Java 7, Java 8
+WAS 9.0					Primarily Java 8
+
+
+
+IBM Liberty profile V9.0:-
+The IBM WebSphere Liberty Profile Version 9.0 is a fast, lightweight, and dynamic application server runtime 
+designed for cloud, microservices, and enterprise Java applications.
+
+
+SSL Certificate screeh shot:-
+===================================
+
+
+
+Websphere _IHS_SSl Configuration:=
+=========================================
+------------------------------------------------------------------------------------------------------------------------------------------
+IHS SSL Configuration
+- Using IBM ikeyMan  Key Management Utility
+-----------------------------------------------------------------------------------------------------------------------------------------
+1) Self Sign Certificate Configuration
+-----------------------------------------------------------------------------------------------------------------------------------------
+Run iKeyMan utility
+cd IHS_INSTALL_LOCATION/bin/ikeyman.sh
+Click on "Key Database File" Tab > New 
+Key database type: CMS
+File Name: Enter a suitable name
+Location: Specify the location for key file and click OK
+Enter password for key database
+Select "Expiration time" and enter a value for validity  
+Select "stash password to a file" and click OK
+
+Make sure DB type is CMS and in file name field above created key database is selected
+in "key database content" select "Personal Certificate" and click on "New Self Signed" button
+Enter a suitable key label
+Specify other details and click OK (In Common Name specify your hostname)
+
+Restart IHS and test by hitting IHS hostname (with port if port 80 is not configured)
+If port 80 configured for IHS
+https://IHS_HOST_NAME
+If some other non standard port used (like 8181)
+https://IHS_HOST_NAME:8181
+
+IHS default page will be displayed
+
+#Generate & Propagate the plug-in 
+
+-Access management Console
+-Server Types > Web Servers
+-Click on created Web Server 
+-Select the Web server and click on Generate Plug-in
+-Select the Web server and click on Propagate plug-in
+-Review and save the changes 
+
+# Enable IHS configuration for SSL
+Go to IHS_INSTALL_LOCATION/conf
+Open httpd.conf file
+Search for "KeyFile" keyword in file
+Enable all below lines - 
+
+----------------------------------------------------------------------------------------------
+LoadModule ibm_ssl_module modules/mod_ibm_ssl.so
+Listen 0.0.0.0:443
+## IPv6 support:
+Listen [::]:443
+SSLCheckCertificateExpiration 30
+<VirtualHost *:443>
+  ServerName localhost
+  SSLEnable
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</VirtualHost>
+KeyFile /u03/app/ibm/was/ihs/conf/ihsserverkey.kdb
+----------------------------------------------------------------------------------------------
+
+Note -
+1) Based on the IHS version and window/Linux some of the above parameters may differ. You have to enable all 
+2) Make sure to update the key file name and path for "KeyFile" according to you have created using ikeyman
+3) You have to start OHS as root on linux to use 443 port for ssl because 1 - 1023 ports are reserved for root only.
+4) If you use any non standard port like 4443 or any other to start it using normal user then make sure to add "host alias" under Environment > Virtual Host
+
+#Access applications using https
+
+If port 80 configured for IHS
+https://IHS_HOST_NAME/application_context
+If some other non standard port used (like 8181)
+https://IHS_HOST_NAME:8181/application_context
+
+-----------------------------------------------------------------------------------------------------------------------------------------
+2) Third Party CA Certificates Configurations
+-----------------------------------------------------------------------------------------------------------------------------------------
+
+Run iKeyMan utility
+cd IHS_INSTALL_LOCATION/bin/ikeyman.sh
+Click on "Key Database File" Tab > New 
+Key database type: CMS
+File Name: Enter a suitable name
+Location: Specify the location for key file and click OK
+Enter password for key database
+Select "Expiration time" and enter a value for validity  
+Select "stash password to a file" and click OK
+
+Make sure DB type is CMS and in file name field above created key database is selected
+in "key database content" select "Personal Certificate Request" and click on "New"
+Enter a suitable key label
+Specify key size - good to have 2048 value
+Signature Algo - SHA256WithRSA
+Common Name: Specify your website URL for which you are procuring the certificate or enter your hostname
+Specify your org details in rest of the fields
+Enter a name for the CSR file at last field and click OK
+You will get the prompt CSR created. Click OK
+
+Take the generated CSR file send to Certificate Authority
+They will send you three certificates 
+1. Server (or SSL or Personal Certificate) Certificate
+2. Intermediate Certificate
+3. Root Certificate 
+
+#Now you have to import all three.
+
+# Install Intermediate and Root Certificate
+Run iKeyMan utility
+cd IHS_INSTALL_LOCATION/bin/ikeyman.sh
+Click on "Key Database File" Tab > Open
+Open your key database file
+in "key database content" select "Signer Certificates" 
+Click on Add
+Browse Root Certificate, enter a label for the certificate and click ok
+Click on Add again
+Browse Intermediate Certificate, enter a label for the certificate and click ok
+
+# Import Server (or SSL or Personal Certificate) Certificate
+In "key database content" select "Personal Certificates" 
+Click on "Receive"
+Browse your server certificate 
+You will get a prompt "Validation Successful". Click OK
+
+# Enable IHS configuration for SSL
+Go to IHS_INSTALL_LOCATION/conf
+Open httpd.conf file
+Search for "KeyFile" keyword in file
+Enable all below lines - 
+
+----------------------------------------------------------------------------------------------
+LoadModule ibm_ssl_module modules/mod_ibm_ssl.so
+Listen 0.0.0.0:443
+## IPv6 support:
+Listen [::]:443
+SSLCheckCertificateExpiration 30
+<VirtualHost *:443>
+  ServerName localhost
+  SSLEnable
+  Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+</VirtualHost>
+KeyFile /u03/app/ibm/was/ihs/conf/ihsserverkey.kdb
+----------------------------------------------------------------------------------------------
+
+Note -
+1) Based on the IHS version and window/Linux some of the above parameters may differ. You have to enable all 
+2) Make sure to update the key file name and path for "KeyFile" according to you have created using ikeyman
+3) You have to start OHS as root on linux to use 443 port for ssl because 1 - 1023 ports are reserved for root only.
+4) If you use any non standard port like 4443 or any other to start it using normal user then make sure to add "host alias" under Environment > Virtual Host
+
+#Restart IHS
+
+#Generate & Propagate the plug-in 
+
+-Access management Console
+-Server Types > Web Servers
+-Click on created Web Server 
+-Select the Web server and click on Generate Plug-in
+-Select the Web server and click on Propagate plug-in
+-Review and save the changes 
+
+#Access applications using https
+
+If port 80 configured for IHS
+https://IHS_HOST_NAME/application_context
+If some other non standard port used (like 8181)
+https://IHS_HOST_NAME:8181/application_context
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
