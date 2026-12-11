@@ -1,0 +1,65 @@
+IIS Commands:-
+====================
+Stop-Process -Id <PID> -Force
+
+> 
+
+Taskkill /F/pid 668 -> Command to stop with PID
+
+
+Adding new sites in IIS server:-
+=====================================
+Prerequisites
+	• IIS is installed on the Windows Server.
+	• The application files are already copied to a folder on the server.
+	• An Application Pool is available (or create a new one). IIS uses Application Pools to isolate and manage web applications. [MS-IIS_1727967460130 | PowerPoint], [learn.microsoft.com]
+Method 1: Create an Application Using IIS Manager
+Step 1: Open IIS Manager
+	• Press Win + R
+	• Type inetmgr
+	• Press Enter
+Step 2: Select the Website
+	• Expand Server Name
+	• Expand Sites
+	• Select the website where you want to add the application (e.g., Default Web Site).
+Step 3: Add Application
+	• Right-click the website.
+	• Click Add Application.
+Step 4: Configure the Application
+Fill in the following details:
+Field	Example
+Alias	MyApplication
+Application Pool	MyAppPool
+Physical Path	C:\inetpub\wwwroot\MyApplication
+Step 5: Test Settings
+	• Click Connect As if a different account is required.
+	• Click Test Settings to validate permissions.
+Step 6: Click OK
+The application will be created and appear under the selected website. [bing.com], [learn.microsoft.com]
+
+Method 2: Create a New Application Pool (Recommended)
+Before adding the application:
+	1. Open IIS Manager.
+	2. Click Application Pools.
+	3. Select Add Application Pool.
+	4. Enter: 
+		○ Name: MyAppPool
+		○ .NET CLR Version: Select appropriate version (.NET Framework applications) or No Managed Code for .NET Core.
+		○ Managed Pipeline Mode: Integrated
+	5. Click OK. [MS-IIS_1727967460130 | PowerPoint], [tecadmin.net]
+
+Method 3: Using PowerShell
+
+
+
+PowerShell
+
+Import-Module WebAdministration
+New-WebApplication `
+-Name "MyApplication" `
+-Site "Default Web Site" `
+-PhysicalPath "C:\inetpub\wwwroot\MyApplication" `
+-ApplicationPool "MyAppPool"
+
+This creates an IIS application named MyApplication under Default Web Site.
+
