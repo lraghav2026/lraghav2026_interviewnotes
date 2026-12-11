@@ -1,0 +1,306 @@
+						File Name :-Create_report.sh
+
+#! /bin/bash
+
+# Create a report file for a single shipping container
+
+
+mkdir -p reports
+grep H6 shipments.csv > reports/H6.csv
+
+Echo Report created .
+
+============================================================================
+
+							Review:-
+
+# executable for owner only 
+
+Chmod u+x filename   (u-user, x-executable, chmod- change mode)
+
+# executable for everyone
+
+Chmod a+x filename  (a- all, x-executable, chmod- change mode)
+
+
+# executable permission remove for everyone
+
+Chmod a-x filename  (a- all, x-executable, chmod- change mode)
+
+#! /bin/bash
+#! -> shebang
+
+# unsure where shell is located ?
+#! /usr/bin/env zsh
+#! /usr/bin/env bash 
+==========================================================================
+
+							Calling your script 
+
+# If the script is not on your path : include directory
+./myscript
+/home/raghav/myscript
+
+# If it is on your path : call it like a regular command
+My script 
+
+
+=============================================================================
+
+								Variables
+								
+	- Create
+	- Assign Value
+	- Use value
+
+Pass parameters to our script
+
+Best practices-
+	- Naming
+	- Quoting
+
+Raghav@demo:~$  Greeting ="Hello"
+Raghav@demo:~$echo $greeting
+Hello
+Raghav@demo:~$ filename="somefile.txt"
+Raghav@demo:~$touch $filename
+Raghav@demo:~$ls -l $filename
+-rw-rw-r--1 raghav raghav 0 April 15 11:17  somefile.txt
+Raghav@demo:~$rm $filename
+Raghav@demo:~$ files="file1 file2"
+Raghav@demo:~$touch $files
+Raghav@demo:~$ls -l $files
+-rw-rw-r--1 raghav raghav 0 April 15 11:17  file1
+-rw-rw-r--1 raghav raghav 0 April 15 11:17  file2
+Raghav@demo:~$zsh
+-> ~ files="file1 file2"
+->~ touch $files
+->~ ls -l files
+-rw-rw-r--1 raghav raghav 0 April 15 11:17  'file1 file2'
+Raghav@demo:~$ echo $greeting, $USER
+hello , raghav
+Raghav@demo:~$echo $greeting, $user
+hello,
+Raghav@demo:~$usergreeting=''$greeting, $USER"
+Raghav@demo:~$echo $usergreeting
+hello, rahgav
+Raghav@demo:~$
+
+
+
+								Adding variables 
+
+File Name :-Create_report.sh
+
+#! /bin/bash
+
+# Create a report file for a single shipping container
+# Exercise: Add a variable called 'directory'
+# that determines where we save our output file
+
+directory=reports
+
+mkdir -p $directory
+grep $1 shipments.csv > $directory/$1.csv
+
+Echo wrote Report $directory/$.csv
+
+end
+
+Raghav@demo:~$./create_report.sh B5
+Wrote report  reports/B5.csv
+
+
+
+								Review Variables
+								
+# To create a variable : Just assign a value
+# don't use whitespace around =
+
+Container=A3
+filename=shipments.csv
+# values containing spaces: use quotes
+filenames="notes.txt picture.jpg movie.mov"
+# To retrieve the value , prefix with $ 
+Echo $x
+
+Shell variables have no data type. They simply store strings
+
+
+								Naming 
+								
+	- Use letters, numbers, underscore
+	- First character: a letter or underscore
+	- Case-sensitive
+
+Uppercase Variables
+	- Predefined variables
+	- PATH, HOME, SECONDS, IFS, etc. 
+	- Don't override them by mistake
+
+Good Habit
+-Use lower case names
+
+
+Debugging script 
+
+#! /bin/bash -v  -> (-v  It will print every line of the script it runs) 
+For EX:- ./create_report.sh
++ directory=reports
++ mkdir -p reports
++ grep shipments.csv
+----error
+
+
+#! /bin/bash -x -> (-x  It will print every line of the script it runs and also it   will print the values in the script ) $1 doesn't has a variable in the script
+For EX:- ./create_report.sh
++ directory=reports
++ mkdir -p reports
++ grep shipments.csv
+----error
+
+Raghav@demo:~$ shellcheck create_report.sh
+In create_report.sh line 10 :
+Mkdir -p $directory 
+^--sc2086: Double quote to prevent globbing and word splitting 
+
+Shell check app is there to verify/validate the script before executing 
+
+
+
+						ZSH and quoting 
+
+#! /bin/zsh
+
+Eventhough if you forgot the quotes in the script stil ZSH will run and execute the script 
+
+
+							End of options 
+Commands 
+
+	- echo --$USER
+	--raghav
+
+	- Printf "%s\n" $USER    (s- string , n-newline)
+	Raghav
+	
+	- Printf "I am %s and my shell is %s\n" $USER $SHELL
+	I am raghav and my shell is /bin/bash
+
+
+							Braces {}
+#! /bin/bash
+
+# Create a report file for a single shipping container
+
+container="$1"
+directory="$2"
+
+mkdir -p -- "$directory"
+grep -- "$container" shipments.csv > "$directory/${container}_report.csv"
+
+Echo "wrote Report $directory/${container}_report.csv"
+
+
+raghav@demo:~$ ./create_report.sh s7 reports
+Wrote report reports/s7_report.csv
+
+						Quote your variables 
+Use "$x" instead of $x
+No surprises when input contains spaces 
+
+Use double quotes
+	- Keep meaning of dollar sign intact
+
+Not necessary in ZSH 
+	- ZSH does not split variables in words
+	- Behavior is configurable 
+	
+	Braces:-
+Where does your variable name end?
+echo "${foo}bar"
+	- Prints value of var foo
+	- Followed by string "bar"
+
+echo "$foobar"
+-prints value of  foobar
+
+End of options :-
+# If your input might start with a -
+#use -- (end of options)
+grep -- "$user_input"
+rm -- "$file_to_delete"
+
+# some commands don't support this 
+# use printf instead of echo
+
+Printf " I will delete the file : %s\n" "$file_to_delete"
+
+#! /bin/zsh -x
+
+https://www.shellcheck.net  -> To verify/validate the shell scripts before executing the script
+
+export PATH="$HOME/bin/:$PATH"
+export input_file="$HOME/shipments.csv"
+
+EXPORT:-
+Variables are local to your script
+	- Or terminal session
+Export a variable 
+-To make it a available to subprocesses
+	- export var
+	- export var="value"
+
+
+							Conditional execution 
+If, then, else
+Return codes
+Conditional expression 
+
+Command:- 
+If mkdir a; then echo "ok"; else echo 'error'; fi
+Output is ok
+
+If testcode; then 
+	# This code gets executed when test code succeeds
+Else
+	# This gets executed when test code fails 
+Fi
+
+
+# keywords if, then, else, fi
+# Have to be first on a line or following a semicolon
+
+If testcode; then successcode; else failcode; fi 
+
+Return values :-
+
+Returned by program upon exit
+0-255, 0 means success
+-other values or error codes
+
+Return value from script
+-exit 0
+
+Good habit
+-Exit scripts with a correct value
+-Always call  exit with a value
+
+Conditional expression:-
+
+[[ $str ]] # string not empty
+[[ $str="something" ]] # wrong : always true!
+ [[ $str = "something" ]] # string equals "something"
+[[ -e $filename ]] # file exists
+[[ -d $dirname ]] # directory exists
+# don't forget spaces around [[, ]], -e
+And, or, not
+
+[[ !-e $file ]] # file does not exist
+[[ !  $1 ]] # Argument empty
+# Use spaces around  !
+
+Man test -> user commands 
+
+
+
