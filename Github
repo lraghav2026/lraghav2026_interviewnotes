@@ -1,0 +1,362 @@
+Commands:-
+=================
+Key Differences: Git vs GitHub
+Feature	Git	GitHub
+Type	Version Control System	Hosting Platform
+Purpose	Track code changes	Store & collaborate on code
+Works Offline	✅ Yes	❌ No
+Installation	Required	Not required
+Interface	Command Line	Web UI + Git
+Owner	Open Source	Microsoft-owned
+
+
+Git clone URL foldername -> It will copy all the folder under git url and paste it in to the foldername .
+
+
+1. Configure Git (First Time Only)
+
+git config --global user.name "Your Name"
+git config --global user.email "your.email@example.com"
+Check config:
+
+git config --list
+
+2. Create or Get a Repository
+Option A: Initialize a new Git repository
+
+git init
+Option B: Clone an existing repository
+
+git clone https://github.com/user/repo.git
+
+3. Check Repository Status
+
+git status
+Shows:
+	• Modified files
+	• Staged files
+	• Untracked files
+
+4. Add Files to Staging Area
+Add a specific file
+
+git add filename.txt
+Add all files
+
+git add .
+
+5. Commit Changes
+
+git commit -m "Meaningful commit message"
+Example:
+
+git commit -m "Added login validation logic"
+
+6. View Commit History
+
+git log
+One-line view:
+
+git log --oneline
+
+7. Connect to Remote Repository
+Check remote
+
+git remote -v
+Add remote (if not added)
+
+git remote add origin https://github.com/user/repo.git
+
+
+8. Push Code to Remote Repository
+
+git push origin main
+(Replace main with master or your branch name if needed)
+First-time push:
+
+git push -u origin main
+
+9. Pull Latest Changes
+
+git pull origin main
+
+(Fetch + merge from remote)
+
+10. Work with Branches
+List branches
+
+
+git branch
+
+Create a new branch
+
+git branch feature-login
+
+Switch to a branch
+
+git checkout feature-login
+OR (newer command):
+
+git switch feature-login
+Create and switch together
+
+git checkout -b feature-login
+
+11. Merge Branches
+Switch to main branch first:
+
+git checkout main
+
+
+Merge:
+git merge feature-login
+
+12. Resolve Merge Conflicts (Basic Flow)
+	1. Open conflicted file
+	2. Fix conflicts manually
+	3. Add file again:
+
+git add filename.txt
+
+	1. Commit:
+
+git commit -m "Resolved merge conflict"
+
+
+13. Discard Changes
+Discard uncommitted changes
+
+git checkout -- filename.txt
+Remove file from staging
+
+git reset filename.txt
+
+14. Undo Commits
+Undo last commit (keep changes)
+
+git reset --soft HEAD
+
+Undo last commit (discard changes)
+
+git reset --hard HEAD~1
+
+⚠️ Be careful with --hard
+
+15. Stash Changes (Temporary Save)
+
+
+git stash
+
+View stash:
+
+git stash list
+
+Apply stash:
+
+git stash apply
+
+16. Common Interview One‑Liners
+	• git add → moves changes to staging
+	• git commit → saves snapshot to repo
+	• git pull → fetch + merge
+	• git push → send commits to remote
+	• git clone → copy remote repo locally
+
+Typical Daily Git Workflow
+
+git pull
+git status
+git add .
+git commit -m "Your message"
+git push
+
+
+
+Git Hub:-
+=====================
+
+Key Differences: Git vs GitHub
+Feature	Git	GitHub
+Type	Version Control System	Hosting Platform
+Purpose	Track code changes	Store & collaborate on code
+Works Offline	✅ Yes	❌ No
+Installation	Required	Not required
+Interface	Command Line	Web UI + Git
+Owner	Open Source	Microsoft-owned
+
+✅ Relationship Between Git and GitHub
+	• Git can work without GitHub
+	• GitHub cannot work without Git
+	• Git = tool
+	• GitHub = service built on Git
+📌 Analogy:
+	• Git → Notebook
+	• GitHub → Google Drive
+
+🧑‍💻 Typical Workflow Using Git & GitHub
+
+1. Write code
+2. git add
+3. git commit
+4. git push → GitHub
+5. Team reviews code on GitHub
+
+🎯 Interview One‑Line Answers
+	• Git:
+Git is a distributed version control system used to track changes in source code.
+	• GitHub:
+GitHub is a cloud platform that hosts Git repositories and enables collaboration.
+	• Difference:
+Git manages code versions locally, while GitHub hosts Git repositories online.
+
+📝 When to Use What?
+	• Use Git when:
+		○ You want version control
+		○ Working locally or offline
+	• Use GitHub when:
+		○ Sharing code with team
+		○ Code reviews & collaboration
+		○ CI/CD integration
+
+If you want, I can also give:
+	• ✅ Git vs GitHub vs GitLab
+	• ✅ Real‑time interview questions
+	• ✅ Beginner‑friendly analogies
+	• ✅ Diagram explanation
+Just tell me 👍
+
+
+1️⃣ Login to GitHub (One Time – Browser)
+	1. Go to 👉 https://github.com
+	2. Create an account / Login
+	3. Create a New Repository
+
+2️⃣ Create a Repository on GitHub
+	1. Click New Repository
+	2. Enter: 
+		○ Repository name
+		○ Visibility (Public / Private)
+	3. Click Create Repository
+👉 GitHub will show you commands after creation.
+
+3️⃣ Clone GitHub Repository (First Step on Local System)
+
+git clone https://github.com/username/repo-name.git
+This:
+	• Downloads GitHub repo to local machine
+	• Automatically sets origin as remote
+
+4️⃣ Check Remote GitHub URL
+
+git remote -v
+Show more lines
+Output example:
+
+origin https://github.com/username/repo-name.git (fetch)
+origin https://github.com/username/repo-name.git (push)
+
+5️⃣ Make Code Changes Locally
+Edit/add files using editor:
+
+vi app.py
+
+6️⃣ Check File Status
+
+git status
+
+Show more lines
+Shows:
+	• Modified files
+	• Untracked files
+	• Staged files
+
+7️⃣ Add Files to Staging Area
+
+git add filename
+OR add all:
+git add .
+
+8️⃣ Commit Changes
+
+git commit -m "Added initial application logic"
+✅ Commit is local only
+
+9️⃣ Push Code to GitHub
+
+git push origin main
+First‑time push:
+git push -u origin main
+✅ Code is now visible on GitHub
+
+🔁 Daily GitHub Workflow
+
+git pull
+git add .
+git commit -m "Bug fix"
+git push
+
+🔀 Working with Branches in GitHub
+Create a new branch
+git checkout -b feature-login
+Push branch to GitHub
+
+git push origin feature-login
+Now branch appears on GitHub.
+
+🔄 Create Pull Request (PR) – GitHub UI Step
+	1. Push branch to GitHub
+	2. Open GitHub repo
+	3. Click Compare & Pull Request
+	4. Add description
+	5. Click Create Pull Request
+✅ Used for code review
+
+✅ Merge Pull Request
+After approval:
+	• Click Merge Pull Request
+	• Branch merged into main
+
+🔽 Pull Latest Code from GitHub
+
+git pull origin main
+
+🧹 Delete Branch
+Delete local branch
+
+git branch -d feature-login
+
+Delete GitHub branch
+git push origin --delete feature-login
+
+🔐 GitHub Authentication (Modern Way)
+Using Personal Access Token (PAT)
+When GitHub asks password:
+	• Enter GitHub username
+	• Paste PAT instead of password
+
+🧠 Git vs GitHub (Quick Recap)
+Git	GitHub
+Local tool	Cloud platform
+Version control	Repository hosting
+CLI based	Web + Git
+
+🎯 Interview One‑Line Answers
+	• Push code to GitHub
+git push origin main
+	• Get latest code from GitHub
+
+Git 
+	
+	• Create GitHub PR 
+	Push branch → Create PR from GitHub UI
+
+✅ Most Used GitHub‑Related Commands
+
+git clone
+git pull
+git push
+git remote -v
+git checkout -b
+git branch
+
+
