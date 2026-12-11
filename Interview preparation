@@ -1,0 +1,3552 @@
+Interview preparation:-
+=================================
+what data it has httpd.conf file in the IHS server ?
+1. Server Ports
+2. Server Name
+3. Document Root
+4. SSL Configuration
+5. WebSphere Plugin Configuration
+6. Virtual Hosts8. Security Controls
+
+7. Logging Configuration
+9. Module Loading
+10. URL Rewrites and Redirects
+
+what data it has Plugin-cfg.xml file in the Plugins ?
+1. WebSphere Cluster Information
+2. Application Server Members
+3. URI Groups
+4. Virtual Hosts
+5. Route Definitions
+6. Load Balancing Configuration
+7. Session Affinity (Sticky Sessions)
+8. SSL Backend Communication
+
+static and dynamic requests doing with the load balancer ?
+Static and dynamic requests differ based on whether the server processes logic and queries a database or simply delivers a pre-built file.
+Static request:- A request for a file whose content stays identical for every user.
+Server Action: The server finds the file (HTML, CSS, image) and sends it directly. No logic runs.
+Examples: Requesting logo.png, about.html, or a CSS stylesheet
+
+Dynamic request:- A request whose output depends on user input, time, location, or authentication state.
+The server runs backend code (Node.js, Python, PHP), queries a database, and assembles the HTML on the fly.
+Examples: Requesting profile?user=123, submitting a checkout form, or fetching a live Twitter/X feed.
+
+
+Client-> Load Balancer-> IHS-> Plugin-cfg.xml-> Cluster1
+									|
+									Cluster2		Jvm1,Jvm2,JVM3
+									|
+									Jvm1,Jvm2,JVM3
+
+
+what is a rollout update in websphere console ?
+A rolling update (or rollout update) replaces old app versions with new ones gradually to prevent service outages. 
+Core Uses:-
+Zero downtime: Traffic keeps flowing to working instances while others update in the background.
+Early error catch: If a bug exists in the new code, only a small batch of traffic hits it first.
+Quick safety recovery: Revert back to the working version immediately if a failure happens.
+
+
+GC:- Garbage collection (GC) is an integral part of the Java Virtual Machine (JVM) as it collects unused Java heap memory so that the 
+application can continue allocating new objects.
+
+Types of GC:-
+1. Optimize for throughput(optthruput) Garbage Collection.
+2. Optimize for pause time(optavgpause) Garbage Collection.
+3. Balanced Garbage Collection
+4. Generational(gencon) Garbage Collection:-
+The Generational policy uses two Java heaps, one for short-lived objects which is called as nursery heap and one for longer-lived objects 
+which is called as tenured heap. The two heaps can garbage collect independently, which improves overall efficiency.
+This is the default GC in WAS 8.
+
+
+
+
+Heap Memory:-This is the space allocated in jvm to store heap objects . It is divided in to two parts.
+1. old generation -> Is called major garbage collector
+2. Young generation  -> Is called minor garbage collector
+
+
+
+Young generation again divided in to three parts .
+Edenspace
+Server-0
+Server-1
+
+
+
+Objects are created under edenspace and moved to either server 0 or server1 and then to the old generation.
+
+leak suspects will show us the leaked object info in the heap analyzer .
+
+Thread Dumps via WSCRIPT:-
+wsadmin>set jvm [$AdminControl completeObjectName type=JVM,process=server1,*]
+
+execute
+wsadmin>$AdminControl invoke $jvm dumpThreads
+
+Heap Dump :-
+
+wsadmin > Set JVM [$admin control complete object name type = jvm, preocess= server1 ,*]
+$Admincontrol invoke $objectName generate heap dump 
+
+
+200 -OK success 
+300 - UnAuthorized
+4xx client error – the request contains bad syntax or cannot be fulfilled. 
+404 → Context root/application issue
+ 500 → Application exception
+ 503 → JVM unavailable or server down
+ 504 → Backend timeout or hung thread
+ 302 → Authentication/login redirect
+ 403 → Security/authorization issue
+5xx server error – the server failed to fulfil an apparently valid request.
+100-continue - If the information from the request header is insufficient to resolve the response and the client 
+should proceed with sending the body.
+503 - the server is not ready to handle the request.-d
+504- The origin didn't respond before the request expired.
+
+Status Code				Common Root Cause
+200						Application working
+302						Redirect to login page
+401						Authentication failure
+403						Authorization issue
+404						Wrong context root / application stopped
+500						Application exception
+502						Plugin or reverse proxy issue
+503						JVM unavailable
+504						Backend timeout
+
+Connection Pool properties:- Connection pool contains Pre-defined connection objects. server will use existing connection object 
+from the connection pool .  Once the transaction is completed , the connection object will be back to the pool .
+If we do not have a connection pool for each and every request . A new connection will be created and once the transaction 
+is completed the connection object will be closed and will be no more available.
+
+JDBC Provider:- it Specifies JDBC driver implementation classes to access vendor specific database. it also specifies the type of database 
+we are using and implementation type whether it is Connection pool datasource or XA datasource.
+
+DataSource:- it is a Unique name which holds info about DB server like DB Name,  host name of Db server , port no of DB type of DB & user credentials .
+
+Configure DB2 in Console :-
+1. Go to resource-> JDBC provider -> New -> DB Type as DB2-> Provider type as DB2 universal jdbc provider-> 
+Implementation type as connection pool datasource-> Provide Name
+
+Creating Datasource:- resources-> Datasource-> Datasource name->JNDI name->select the jdbc provider which we created earlier ->driver type =4 ->
+DB name->hostname->port numner 50000
+
+URL Format:- protocol:SubProtocol:Type of Driver:Host name of DB : Port no of DB : DB name
+EG:- JDBC:DB2:Thin:Hostname:1521:XE
+
+Once the datasource is created a file named resource.xml file will be created at node level.
+
+JAAS -J2C authentication :- once the datasource is created click on the name of datasource (It will be a hyper link)
+Select New->Give Alias name->User id->password -> Alias will be created .
+Once the Alias is created , Map the alias in the Security Settings -> Component - managed authentication alias.
+
+
+Minimum Connection :- It specifies no of minimum connection objects to be maintained irrespective of the clients usage by default , 
+the value is set to 1.
+
+Maximum Connection :- It specifies up to what extent, the connection object can be created . By default tha max connection value is 10.
+
+Connection time out :- It specifies how long a request can wait for an connection object if the connection pool reacts to the max no of 
+connections. If a request do not get a connection object with in the specified time interval , it will throw an exception called connection wait time out exception.
+By default the value is 180 sec.
+
+unused time out :- This is the time out set for the unused connection objects that has to be disordered from the connection pool.
+
+Aged time:- Life time of a connection object with a particular request .
+
+Reap Time:- This is the time interval which indicates when the pool maintenance thread has to run across the connection pool.
+If the pool maintenance thread identifies any connection object matching to the paramters like unused,aged it will take the action against the connection objects.
+* Lesser the reap time, more will be accuracy.
+
+Collector Tool :- It gathers info about WAS installation and packages it in a .jar file . we can send the .jar file to IBM technical support
+to assist in determining and analyzing the problem. we can execute collector tool by using a command collector.sh .
+
+First failure data capture:- This tool preserves the information generated from a processing failure and runs control to the affected engined.
+It saves the captured data in a log file to analyse the problem.  FFDC runs in the background and collect events & errors that are occuring was runtime.
+Profile Home-> Logs-> FFDC
+
+
+-> SSL handshake types and how :-
+In a WebSphere ND and IHS environment, SSL generally occurs in two stages: Browser to IHS and Plugin to WebSphere. 
+The client validates the server certificate, negotiates a cipher suite, exchanges keys, and establishes an encrypted session. 
+IHS uses certificates stored in ihs.kdb, while communication between the WebSphere Plug-in and WAS relies on plugin-key.kdb and 
+the WebSphere keystores (CellDefaultKeyStore/NodeDefaultKeyStore) for trust and authentication.
+
+
+
+
+SSL Certificates:- 
+Importing Certificates :- --> wve/appserv... 
+
+Importing Certificates :-
+--> wve/appserver/java/jre/bin/keytool -import -keystore /wve/appserver/profiles/appserver/etc/catwas7servertrustfile.jks -file DIGI_intermediate.crt
+-aliasdigicert -sha2 - secure -server -ca
+
+
+
+--> wve/appserver/java/jre/bin/keytool -import -keystore /wve/appserver/profiles/appserver/etc/catwas7servertrustfile.jks -file DIGI_Root.crt -alias digicert
+-global -root -ca
+
+
+Validating :-
+It should be 2 lines returning the digicert certificates
+
+
+
+EG:- Websphere/appserver/java/jre/bin/keytool -list -keystore /websphere/appserver/profiles/dmgr/etc/CatWas85serverTrustFile.jks | grep -i digicert -color
+
+
+
+OUTPUT:-
+digicert-global-root-ca, Aug 13 2015, trustedCertEntry,
+Digicert-sha2-secure-server-ca,Aug13 2015,trustedCertEntry.
+
+
+
+
+Root Certificate:- A root certificate is a digital certificate that belongs to the issuing Certificate Authority. It comes pre-downloaded in most
+browsers and is stored in “trust store.” The root certificates are closely guarded by CAs.
+
+Intermediate Certificate:- Intermediate certificates is a branch off root certificates . They act as mediater between the protected
+root certificates and the server certificates issued out to the public.
+
+Server Certificate:- The server certificate is the one issued to the specific domain the user is needing coverage for.
+
+
+
+
+GSK8CAPICMD -CERT -LIST -DB -PW
+
+
+
+/websphere_8/appserver/java/jre/bin/keytool... 
+
+/websphere_8/appserver/java/jre/bin/keytool -list -v -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks
+
+
+
+
+
+/websphere_8/appserver/java/jre/bin/keytool -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks 
+-importcert -alias DigicertBalitmore -file /temp/microsoftroot.cer
+
+
+
+
+
+/websphere_8/appserver/java/jre/bin/keytool -keystore /websphere_8/appserver/profiles/Dmgr01/etc/CatWAS85ServerTrustFile.jks 
+-importcert -alias DigicertBalitmoreInter -file /temp/microsoftintermediate.cer
+
+
+
+gsk8capicmd -cert -list -db -pw
+======================================================================================================================
+1, Generate .kdb file using the below command .
+gsk7cmd -keydb -create -db SDBIUS3.kdb -pw testing123 -type cms -stash
+
+2. after executing above command it will generate 4 files .
+SDB.sth
+SDB.rdb
+SDB.kdb
+SDB.cr1
+
+3. After generating .kdb file Execute below root command .
+gsk7cmd -cert -add -file db-uat-root-ca-10.cer -db SDBIUS3.kdb -pw testing`23 -label Deutche bank AG CA 10 Root UAT -format binary
+
+4. After that execute server command 
+gsk7cmd -cert -add -file db-uat-root-ca-10.cer -db SDBIUS3.kdb -pw testing`23 -label Deutche bank AG CA 10 Server UAT -format binary
+
+5. Later generate Certificate 
+
+
+
+
+Websphere logs:-
+Colletor tool:- It gathers info about was installation and packages it in a .jar file . We can send the jar fileto IBM technical team to assist in determining and analyzing the problem . we can execute collector tool by using a command collector.sh.
+
+SystemOut.log - • Indicates if the code running on the Application Server started and stopped successfully.
+
+• Can be used for user messages.
+
+• SystemErr.log - Identifies exceptions thrown by the code running on the Application Server.
+
+
+• startServer.log and stopServer.log
+• Describes the startup and shutdown of the Application Servers.
+
+• activity.log: events that show a history of activities
+• Use Log Analyzer to read output from this file.
+• Located at: logs
+
+• http_plugin.log - plug-in trace log
+• Errors and data from the Web server plug-in.
+
+• trace.log - This log contains detailed information about a particular activity. we can find detailed messages like 
+which class is called by JVm and which method is called by JVM . So that it is easy to pin point a failure.
+By default trace.log will be created under ->Profile -home->logs->server name
+
+
+SystemOut.log and SystemErr.log are the default names for the JVM logs. They contain server and user 
+program information (sent by: System.out.xxx code in the program). 
+
+logs.
+startServer.log and stopServer.log can also be found under the logs directory. These files contain information logged by the server 
+as it starts up and shuts down.
+
+The activity.log file contains information about normal events that are occurring to the system. 
+For example, when a module is first accessed and loaded into the server container, or when a JSP is compiled, 
+or when requests are directed from the HTTP server to the Application Server. Activities such as these are 
+time stamped and recorded in the activity.log file. The activity.log file size can be set.
+
+Browser request to app server:-
+
+Browser/end user -> DNS-> Load balancer->webserver->Plugins-> Appserver -> Database
+
+
+1. The Browser Initiates the Request The user interacts with a web page, triggering an HTTP or HTTPS request. 
+The browser resolves the domain name via DNS and sends the request over the network.
+
+2. The Web Server Intercepts the RequestIn a production environment, requests rarely go directly to the application server. 
+Instead, they hit an external Web Server—such as IBM HTTP Server (IHS)—sitting in the DMZ on standard ports like 80 (HTTP) or 443 (HTTPS).
+
+3. The WebSphere Web Server Plug-in Evaluates the Request Inside the Web Server sits a critical component called the WebSphere Web Server Plug-in 
+(mod_was_ap22_http.so or similar).The plug-in checks an XML configuration file called plugin-cfg.xml.
+This file contains a definition of all application contexts, virtual hosts, and URI routes mapped to WebSphere.
+
+Static Content:- If the request is for an image, a static HTML page, or CSS, the web server services it directly to save resources.
+ Dynamic Content: If the request matches a dynamic application path (like a Servlet or JSP URI), the plug-in intercepts the request to forward it.
+ 
+ 4. Routing and Load Balancing:-  Before forwarding the request, the plug-in handles traffic control:
+ Workload Management (WLM): If WebSphere is clustered, the plug-in uses algorithms (like round-robin) to determine which 
+ application server JVM clone should receive the request.
+ 
+ Session Affinity:- If the request contains a session cookie (JSESSIONID), the plug-in ensures the request is pinned to the exact 
+ application server clone holding that user's session memory.
+ 
+ 5. Transport to the WebSphere Inbound Channel :- Once the destination application server is identified, the plug-in forwards the 
+ request over a specific TCP port (commonly port 9080 for HTTP or 9443 for HTTPS).On the WebSphere Application Server side, 
+ the Web Container Inbound Transport Chain receives the packet. 
+ This chain consists of:TCP Inbound Channel: Manages the network socket connection.
+ HTTP Inbound Channel: Parses the raw HTTP request payloads, headers, and private WAS headers sent by the plug-in.
+ Web Container Channel: Hands the prepared request data over to the internal container.
+ 
+ 6. Processing in the Web Container:- The internal Web Container acts as the final destination:
+ It instantiates the HttpServletRequest and HttpServletResponse objects.
+ It routes the payload directly to the deployed application's targeted Servlet, Enterprise JavaBean (EJB), or framework controller.
+ The business logic executes, contacts any backend databases if necessary, and compiles the response.
+ The response then travels back through the exact same pipeline in reverse to render on the client's browser.
+ 
+ 
+ 
+ 
+Difference between websphere V8 and V9.0 ?
+For a WebSphere Administrator, the most common comparison is WebSphere Application Server (WAS) 8.5.x vs WAS 9.0.x. 
+The major differences are summarized below.
+
+Feature	WebSphere 8.5.x															WebSphere 9.0.xJava EE Support	
+Java EE 6																		Java EE 7
+Java SDK - Java 6 / Java 7 / Java 8 (depending on fix pack)						Java 8 is the default and recommended SDK
+Liberty Profile	- Introduced in 8.5												Enhanced Liberty with cloud-native capabilities
+Cloud Support	- Limited														Better cloud and container integration
+Docker Support- 	Not native													Improved support for Docker and cloud deployments
+Security	- Standard security features										Enhanced security protocols and stronger TLS support
+Performance	- Good enterprise performance										Better startup time, memory utilization, and throughput
+Administration	- Traditional console administration							Improved administration and migration tools
+API Support	Older Java EE APIs													Added WebSocket, JSON-P, Batch Processing, Concurrency APIs
+Migration Tools	Basic															Enhanced configuration comparison and migration utilities
+
+
+Java Version Support
+
+For administrators, this is one of the most important differences:
+
+Version					Supported Java
+WAS 8.0					Java 6, Java 7
+WAS 8.5					Java 6, Java 7, Java 8
+WAS 9.0					Primarily Java 8
+
+
+
+IBM Liberty profile V9.0:-
+The IBM WebSphere Liberty Profile Version 9.0 is a fast, lightweight, and dynamic application server runtime 
+designed for cloud, microservices, and enterprise Java applications.
+
+
+How do you pull the source code and convert the source code in to war/ear file by using the jenkins ?
+Jenkins connects to the Git repository and pulls the latest source code. It then invokes the build tool (typically Maven) using 
+commands such as mvn clean package. Maven compiles the Java source code, resolves dependencies from the pom.xml file, runs tests, 
+and packages the application into a WAR or EAR file under the target directory. Jenkins can archive this artifact and optionally deploy 
+it automatically to Tomcat, JBoss, WildFly, WebSphere, or WebLogic environments.
+
+
+what is keystore and truststore certificate in websphere application server ?
+
+1. The Keystore (Identity)
+
+When a user browser or an external application connects to WebSphere via HTTPS (e.g., port 9043 or 9443), WebSphere needs to present a certificate 
+to prove it is the legitimate server.
+• WebSphere looks inside its configured Keystore.
+• It pulls the personal certificate and uses the matching private key to establish the secure, encrypted connection.
+• Default file in WAS: key.p12
+
+2. The Truststore (Trust)
+
+When WebSphere needs to connect outbound to an external service (like a secure database, an external LDAP server, or a third-party payment 
+gateway API), the external service will present its certificate.
+• WebSphere intercepts that certificate and looks inside its Truststore.
+• If the certificate (or the Root/Intermediate Certificate Authority that signed it) exists in the truststore, the connection is allowed.
+• If it is not found, WebSphere throws the infamous CWPKI0022E: SSL HANDSHAKE FAILURE error.
+• Default file in WAS: trust.p12
+
+
+Node default key store::- Applications
+Cell default key store :- DMGR
+
+
+native_stdout.log contains native standard output, while native_stderr.log contains native error output. 
+These logs are particularly useful for troubleshooting JVM startup failures, crashes, native library problems, segmentation faults, 
+and core-dump-related issues.
+
+
+
+Daily Activities:-
+============================
+Hybris 
+1. sudo to Hybris user
+sudo su - hybris
+
+For quotepro:-
+sudo su - s-pquotepro
+cd /data/app/solr/bin/
+./solr stop -p 8983
+./solr start -p 8983
+
+
+sudo su - s-ppic
+
+
+sudo systemctl start hybris.service
+sudo systemctl status hybris.service
+sudo systemctl stop hybris.service
+(CMUSSWHLDPPAP01/02)systemctl status slapd.service -> To check the LDAP service status  (Fot the mail [PRODUCTION} HVAC LDAP REPLICATION SYNC STATUS)
+
+
+
+ 
+2. Hybris application path for restart scripts:
+cd /data/app/hybris/1905/hybris/bin/platform
+cd /data/app/hybris/6.2/hybris/bin/platform/hybrisserver.sh
+
+For stopping:
+./hybrisserver.sh stop
+
+
+For starting:
+./hybrisserver.sh start
+
+Check Java process
+ps -ef | grep java
+ 
+3.Service Status
+ps -eaf | grep hybris
+ 
+4.Verifying the process is fully started or not (will take some time to start)
+ 
+cd /data/app/hybris/1905/hybris/log/tomcat
+tail -f console-todays_log.log
+ 
+looke for below line in logs
+ 
+INFO   | jvm 1    | main    | 2021/07/29 10:10:50.845 | INFO: Server startup in 183695 ms
+
+DATAHUB:- CMUSSWHQTPPAP06.apps.carrier.com
+Service -
+
+sudo systemctl status datahub.service
+sudo systemctl start datahub.service
+sudo systemctl stop datahub.service
+
+process -
+
+cd /data/app/datahub/tomcat/bin/
+./stop.sh
+./start.sh
+
+
+
+
+Datahub logs:-
+/data/app/datahub/tomcat/logs
+ 
+ 
+Solr:-
+http://cmusswhqtppap04.apps.carrier.com:8983/solr/#/
+cd /data/app/solr/bin/
+./solr start -p 8983
+./solr stop -p 8983
+Verify Service by
+ps -eaf | grep Solr
+or 
+sudo systemctl start solr.service
+sudo systemctl status solr.service
+sudo systemctl stop solr.service
+
+systemctl list-units --type=service --state=running 
+
+Deployment directory  :- /data/wildfly/wildfly-current/standalone/deployments
+Status Check :- 
+sudo systemctl status wildfly.service
+sudo systemctl stop wildfly.service
+sudo systemctl start wildfly.service
+sudo systemctl status slapd.service
+
+
+HHY -> Hybris
+QTP -> Quotepro
+SP -> Sharepoint
+SHP-> Sharepoint Prd
+Sy->  Syclo
+WFG -> Wildfy general
+WFo -> Wildfy oas
+WFH -> Wildfyhvac
+
+GW-> gateway
+GWD-> Gateway Dev
+GWS-> Stage gateway
+GWp -> Production
+
+
+
+CMUSSWHAPASWB01(Login to any host)->	ftp 10.94.11.66
+CMUSSWHAPASWB01->						ftp 10.94.11.67
+
+
+
+
+/wh/www/httpd-hvacstaticsites/htdocs -> This is the directory where the Publichvac files are deployed.
+
+
+-> Command to check the CPU utilization in DB server which is taking top 6 high CPU .
+ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -n 6
+
+
+[lragha-a@CMUSSWHORGPDB01 ~]$ awk '{usage=($2+$4) *100/($2+$4+$5)} END {print "Total CPU Usage: "usage "%"}' /proc/stat
+Total CPU Usage: 98.4957%
+
+CPU Usage Check :- ps -eo pid,comm,%cpu --sort=-%cpu | head -6
+
+Memory check command :-  free | awk '/Mem:/ {printf "%.2f%%\n", ($3/$2)*100}'
+
+cmusswhoidpwb02.apps.carrier.com -> Check this in the server if below URL is down , start apache instance and also check the tomcat service.
+https://cmusswhoidpwb02.utcwh.com/affwebservices/assertionretriev
+systemctl status httpd-secure-hvac.service
+
+
+SCTASK2729950			Need help in obtaining HVAC WF Production Logs
+CMUSSWHWFHPAP01/AP02- HVAC WF prod logs under the server -> /data/wildfly/log/server/wildfly-current
+
+
+
+IIS Application logs location:- C:\inetpub\logs\LogFiles\
+IIS HTTP logs :- C:\Windows\System32\LogFiles\HTTPERR
+
+
+
+Command to find the space utilized more than 500M
+find ./ -type f -size  +500M
+
+
+-> Copying the deployment war file and paste in the home directory with the current date .
+cp /data/wildfly/wildfly-current/standalone/deployments/supplierlink.war /home/wildfly/Rollback/supplierlink.war_`date +"%m%d%Y%H-%M"`
+
+
+
+Stage :- \\CMUSSWHSTOGWS02.UTCWH.COM\cmusswhgens02\stgftpcontents\Backup\Application Backup
+\\CMUSSWHSTOGWS02.UTCWH.COM\cmusswhgens02\stgftpcontents\Backup\Code From Developers
+
+
+
+powershell command to check the last reboot time :- 
+(Get-CimInstance Win32_OperatingSystem).LastBootUpTime
+
+
+Ftp 10.94.11.67
+Login:- cvapromos 
+Password:- Web$$123!
+
+
+Archiving the file :- gzip microsoft-jdk-11.0.31-linux-x64.tar
+Tar the archived file :- tar -xzf  microsoft-jdk-11.0.31-linux-x64.tar.gz
+
+
+
+monitoring@carrier.com -> LM monitoring mail id
+
+
+
+grep ServerName "httpd.conf"
+
+Command to execute the file :-
+chmod +x linux_inventory.sh
+./linux_inventory.sh
+
+
+-> How to start/stop the complete IIS manager in windows server.
+Open the Windows Start menu, type IIS or Internet Information Services (IIS) Manager, and select the app.
+Click your computer or server name in the left column (the tree view).Look at the Actions pane on the right side.
+Click Stop to stop the server, or click Start to start it.
+
+Openshift interview preparation;-
+=========================================
+Section 1: OpenShift Fundamentals
+Top 100 OpenShift Interview Questions and Answers
+1. What is OpenShift, and how is it different from Kubernetes?
+
+Answer:
+
+OpenShift is Red Hat’s enterprise application platform built around Kubernetes. Kubernetes provides container orchestration, while OpenShift adds 
+an integrated platform around it with capabilities for application delivery, cluster operations, security controls, Operators, routing, monitoring, 
+image/build workflows, and enterprise lifecycle management.
+
+Key differences commonly discussed:
+
+Kubernetes is the underlying container orchestration technology.
+OpenShift is a complete enterprise Kubernetes platform.
+OpenShift provides the oc CLI in addition to Kubernetes-compatible tooling.
+OpenShift includes Routes for exposing applications.
+OpenShift uses Security Context Constraints, or SCCs, as an important security mechanism.
+OpenShift includes Operator-based cluster management.
+OpenShift provides integrated cluster monitoring and web-console capabilities.
+
+Interview line:
+
+Kubernetes provides container orchestration, whereas OpenShift provides an enterprise Kubernetes platform with additional security, operations, 
+networking, monitoring and application delivery capabilities.
+
+2. Explain OpenShift architecture.
+
+Answer:
+
+An OpenShift cluster consists mainly of:
+
+Control-plane nodes
+
+Kubernetes API server
+etcd
+Controller managers
+Scheduler
+OpenShift-specific controllers and Operators
+
+Worker nodes
+
+kubelet
+CRI-O container runtime
+Application Pods
+Networking components
+
+Typical request flow:
+
+User → Route/Ingress → Router → Service → Pod
+
+Administrative/API operations generally go through:
+
+oc/API Client → API Server → Cluster resources/controllers
+
+The control plane maintains desired cluster state, while worker nodes run application workloads.
+
+3. What are the major components of an OpenShift cluster?
+
+Answer:
+
+Major components include:
+
+kube-apiserver
+etcd
+kube-scheduler
+kube-controller-manager
+OpenShift Operators
+kubelet
+CRI-O
+Cluster networking components
+Ingress Controller/router
+DNS
+Monitoring stack
+Worker nodes
+Control-plane nodes
+4. What is the role of the OpenShift control plane?
+
+Answer:
+
+The control plane manages the overall cluster.
+
+Its major responsibilities include:
+
+Processing API requests
+Scheduling Pods
+Maintaining cluster state
+Running controllers
+Managing cluster configuration
+Monitoring desired versus actual state
+Coordinating node and workload operations
+
+For example, if we change a Deployment from three replicas to five, controllers work to make the actual state match the desired state.
+
+5. What are worker nodes?
+
+Answer:
+
+Worker nodes are machines where application workloads normally run.
+
+Important worker-node components include:
+
+kubelet
+CRI-O
+Networking components
+Application Pods
+
+Check nodes:
+
+Code
+oc get nodes
+
+Detailed information:
+
+Code
+oc describe node <node-name>
+6. What is the role of kube-apiserver?
+
+Answer:
+
+The API server is the main interface to the Kubernetes control plane.
+
+Commands such as:
+
+Code
+oc get pods
+oc create -f app.yaml
+oc apply -f app.yaml
+
+ultimately interact with Kubernetes APIs.
+
+The API server handles API requests and works with authentication, authorization, admission control and persistent cluster state.
+
+7. What does etcd do in OpenShift?
+
+Answer:
+
+etcd is the distributed key-value database used by Kubernetes/OpenShift to persist critical cluster state.
+
+It stores information representing resources and configuration managed through the Kubernetes API.
+
+Because etcd contains critical cluster state, its availability, health, backup and recovery are essential considerations for control-plane recovery.
+
+8. What is the role of the scheduler?
+
+Answer:
+
+The scheduler selects an appropriate node for Pods that have not yet been assigned to a node.
+
+It evaluates factors such as:
+
+Resource requests
+Node selectors
+Affinity/anti-affinity
+Taints and tolerations
+Node availability
+Scheduling constraints
+
+For example, if a Pod requests 4 GB of memory, it needs a node capable of satisfying the relevant scheduling requirements.
+
+9. What does the Controller Manager do?
+
+Answer:
+
+Controllers continuously compare desired cluster state with actual state and take actions to reconcile differences.
+
+For example:
+
+If a Deployment requires:
+
+
+replicas: 3
+
+but only two replicas are available, the relevant controllers work to restore the desired number.
+
+This is called the reconciliation loop.
+
+10. What is the difference between oc and kubectl?
+
+Answer:
+
+kubectl is the Kubernetes command-line client.
+
+oc is the OpenShift CLI. It supports Kubernetes resources and also provides OpenShift-oriented commands and workflows.
+
+Examples:
+
+Code
+oc get pods
+oc get routes
+oc get projects
+oc adm top nodes
+
+For OpenShift administration, I primarily use oc.
+
+11. What is an OpenShift Project?
+
+Answer:
+
+A Project is OpenShift's user-oriented representation around a Kubernetes namespace.
+
+Projects provide an isolation boundary for resources such as:
+
+Pods
+Services
+Deployments
+ConfigMaps
+Secrets
+Routes
+
+Commands:
+
+Code
+oc get projects
+oc project <project-name>
+
+12. What is a Namespace?
+
+Answer:
+
+A namespace provides logical separation of Kubernetes resources within a cluster.
+
+For example:
+
+
+dev
+test
+uat
+production
+
+Resources with namespace scope are separated between these environments.
+
+Projects in OpenShift build on the Kubernetes namespace concept.
+
+13. What is a Pod?
+
+Answer:
+
+A Pod is the smallest deployable Kubernetes workload unit.
+
+A Pod can contain one or more containers that share certain resources, such as networking and volumes.
+
+Check Pods:
+
+Code
+oc get pods
+
+Details:
+
+Code
+oc describe pod <pod-name>
+
+Logs:
+
+Code
+oc logs <pod-name>
+
+14. What is a ReplicaSet?
+
+Answer:
+
+A ReplicaSet ensures that a specified number of matching Pod replicas are running.
+
+For example:
+
+YAML
+replicas: 3
+
+means the system should maintain three replicas.
+
+In normal application management, ReplicaSets are commonly managed through a Deployment rather than directly.
+
+15. What is a Deployment?
+
+Answer:
+
+A Deployment declaratively manages stateless application workloads and their ReplicaSets.
+
+It supports operations such as:
+
+Scaling
+Rolling updates
+Rollback
+Revision history
+
+Useful commands:
+
+Code
+oc get deployment
+oc describe deployment <name>
+oc rollout status deployment/<name>
+
+16. What is a DeploymentConfig?
+
+Answer:
+
+DeploymentConfig is an OpenShift-specific deployment resource historically used for deployment workflows.
+
+A key interview distinction is:
+
+Deployment is a standard Kubernetes resource.
+DeploymentConfig is OpenShift-specific.
+
+In modern environments, you should understand Kubernetes Deployments thoroughly, especially for new workloads, while still knowing 
+DeploymentConfig because older enterprise OpenShift environments may contain them.
+
+17. What is a StatefulSet?
+
+Answer:
+
+A StatefulSet manages stateful applications that need stable identities and often stable persistent storage.
+
+Typical examples include:
+
+Databases
+Stateful distributed applications
+Clustered systems requiring stable Pod identities
+
+Pods have predictable identities such as:
+
+Plain Text
+database-0
+database-1
+database-2
+18. What is a DaemonSet?
+
+Answer:
+
+A DaemonSet ensures that a Pod runs on applicable nodes.
+
+It is commonly used for node-level agents such as:
+
+Monitoring agents
+Logging collectors
+Networking components
+Security agents
+
+Check:
+
+Code
+oc get daemonset -A
+
+19. What are Job and CronJob?
+
+Answer:
+
+A Job runs a workload to completion.
+
+Examples:
+
+Batch processing
+One-time maintenance work
+Data-processing task
+
+A CronJob creates Jobs according to a schedule.
+
+Check:
+
+Code
+oc get jobs
+oc get cronjobs
+
+20. What are Operators in OpenShift?
+
+Answer:
+
+Operators extend Kubernetes automation by combining controllers with domain-specific operational knowledge.
+
+They can manage application or platform lifecycle activities such as:
+
+Installation
+Configuration
+Updates
+Reconciliation
+Operational management
+
+OpenShift itself makes extensive use of Operators.
+
+Useful cluster command:
+
+Code
+oc get clusteroperators
+
+
+Section 2: Pods and Deployments
+
+21. Explain the lifecycle of a Pod.
+
+Answer:
+
+Common Pod phases include:
+
+Pending
+Running
+Succeeded
+Failed
+Unknown
+
+During normal application startup:
+
+Pod is created.
+Scheduler selects a node.
+kubelet on that node observes the Pod.
+Container images are made available to the node.
+Containers start.
+Probes determine application health/readiness.
+Pod becomes Ready when appropriate.
+
+22. How do you deploy an application in OpenShift?
+
+Answer:
+
+A common declarative approach is:
+
+Code
+oc apply -f deployment.yaml
+oc apply -f service.yaml
+oc apply -f route.yaml
+
+Then validate:
+
+Code
+oc get pods
+oc get deployment
+oc get svc
+oc get route
+
+Finally:
+
+Code
+oc rollout status deployment/<deployment-name>
+
+In production, I also validate readiness probes, logs, endpoints and application functionality.
+
+23. How do you check all Pods in a project?
+Code
+oc get pods
+
+For one namespace/project:
+
+Code
+oc get pods -n <namespace>
+
+All namespaces:
+
+Code
+oc get pods -A
+
+With node/IP information:
+
+Code
+oc get pods -o wide
+
+24. How do you check why a Pod is not starting?
+
+Answer:
+
+My first commands are:
+
+Code
+oc get pod <pod-name>
+oc describe pod <pod-name>
+oc logs <pod-name>
+
+Then I check:
+
+Events
+Container state/reason
+Image pull errors
+Volume mount failures
+ConfigMaps/Secrets
+CPU/memory availability
+Security permissions
+Node scheduling
+Probe failures
+
+The Events section of oc describe is especially useful.
+
+25. How do you view Pod logs?
+Code
+oc logs <pod-name>
+ 
+
+Specific container:
+
+Code
+oc logs <pod-name> -c <container-name>
+
+Follow logs:
+
+Code
+oc logs -f <pod-name>
+
+26. How do you view logs from the previous container instance?
+Code
+oc logs <pod-name> --previous
+
+For multi-container Pods:
+
+Code
+
+oc logs <pod-name> -c <container-name> --previous
+
+This is particularly useful for troubleshooting containers that restart repeatedly.
+
+27. How do you execute commands inside a running container?
+Code
+oc exec -it <pod-name> -- /bin/sh
+ 
+
+If bash is available:
+
+Code
+oc exec -it <pod-name> -- /bin/bash
+
+To execute an individual command:
+
+Code
+oc exec <pod-name> -- env
+
+28. What is a rolling deployment?
+
+Answer:
+
+A rolling deployment gradually replaces old application replicas with new replicas rather than replacing the entire workload at once.
+
+Typical benefits:
+
+Reduces disruption
+Allows gradual replacement
+Supports readiness validation
+Makes rollout status observable
+
+Check:
+
+Code
+oc rollout status deployment/<name>
+
+29. How do you perform a zero/minimal-downtime deployment?
+
+Answer:
+
+For minimal interruption I would typically:
+
+Maintain multiple application replicas.
+Configure readiness probes correctly.
+Use a rolling update strategy.
+Ensure sufficient cluster capacity.
+Verify the new Pods become Ready.
+Confirm Service endpoints.
+Monitor application logs and metrics.
+Maintain a rollback strategy.
+
+An important point is that running does not necessarily mean ready to receive traffic, which is why readiness probes matter.
+
+30. What are rolling, blue-green and canary deployments?
+
+Answer:
+
+Rolling: Old replicas are progressively replaced with the new version.
+
+Blue-green: Maintain old and new environments and switch traffic when the new environment has been validated.
+
+Canary: Send a controlled portion of workload/traffic to the new version first, observe it, and then increase exposure.
+
+For normal application updates, rolling deployment is common. Blue-green can provide clear environment separation, while canary is useful for 
+controlled risk exposure.
+
+31. How do you scale an application manually?
+Code
+oc scale deployment/<deployment-name> --replicas=5
+
+Verify:
+
+Code
+oc get deployment
+oc get pods
+32. What is Horizontal Pod Autoscaling?
+
+Answer:
+
+Horizontal Pod Autoscaling, or HPA, adjusts the number of Pod replicas based on configured resource or metric signals.
+
+Check:
+
+Code
+oc get hpa
+
+Describe:
+
+Code
+oc describe hpa <name>
+
+An important interview distinction:
+
+HPA scales the number of Pods, whereas vertical resource changes concern the resource sizing of individual Pods.
+
+33. What are readiness, liveness and startup probes?
+
+Answer:
+
+Readiness probe
+
+Determines whether the container is ready to serve traffic.
+
+Liveness probe
+
+Determines whether the container is still healthy enough to continue running.
+
+Startup probe
+
+Provides startup health checking for applications that may take longer to initialize.
+
+Interview summary:
+
+Readiness controls traffic eligibility, liveness helps detect an unhealthy running container, and startup probes protect slow-starting applications 
+from premature liveness failures.
+
+34. What happens when a readiness probe fails?
+
+Answer:
+
+The Pod/container can continue running, but that Pod is considered not ready and should not be used as a ready backend for Service traffic until 
+readiness succeeds again.
+
+This helps prevent traffic from reaching an application instance that isn't ready.
+
+35. What happens when a liveness probe fails?
+
+Answer:
+
+After the configured failure conditions are met, the kubelet treats the container as unhealthy and restarts it according to the Pod/container 
+restart behavior.
+
+Repeated liveness failures can contribute to continuous restarts.
+
+36. How do you roll back a failed deployment?
+
+Check history:
+
+Code
+oc rollout history deployment/<name>
+
+Rollback:
+
+Code
+oc rollout undo deployment/<name>
+
+Then:
+
+Code
+oc rollout status deployment/<name>
+oc get pods
+
+After rollback, I would also validate application functionality rather than relying only on Pod status.
+
+37. How do you check deployment rollout status?
+Code
+oc rollout status deployment/<deployment-name>
+
+History:
+
+Code
+oc rollout history deployment/<deployment-name>
+
+Also check:
+
+Code
+oc get pods
+oc describe deployment <deployment-name>
+38. What causes CrashLoopBackOff?
+
+Answer:
+
+It means a container repeatedly starts, fails and is restarted, with Kubernetes applying restart backoff behavior.
+
+Possible causes include:
+
+Application startup failure
+Wrong command or arguments
+Missing configuration
+Invalid environment variables
+Dependency failure
+Permission issue
+Probe-related restarts
+Application errors
+
+Troubleshoot with:
+
+Code
+oc describe pod <pod>
+oc logs <pod>
+oc logs <pod> --previous
+39. What causes ImagePullBackOff?
+
+Answer:
+
+It means the node cannot successfully retrieve the required container image and is backing off repeated attempts.
+
+Check for:
+
+Incorrect image/repository name
+Invalid tag
+Registry authentication
+Image pull Secret
+Registry availability
+Network/DNS connectivity
+
+Commands:
+
+Code
+oc describe pod <pod>
+oc get secrets
+
+The events in oc describe pod usually provide the specific reason.
+
+40. How would you troubleshoot a Pod stuck in Pending?
+
+Answer:
+
+Start with:
+
+Code
+oc describe pod <pod>
+
+Then:
+
+Code
+oc get nodes
+oc get pvc
+oc get events --sort-by=.lastTimestamp
+
+I check:
+
+Insufficient CPU/memory
+Unbound PVC
+Node selector
+Affinity rules
+Taints/tolerations
+Unschedulable nodes
+Other scheduler constraints
+Section 3: Networking
+41. Explain OpenShift networking architecture.
+
+Answer:
+
+OpenShift networking provides connectivity among:
+
+Pods
+Nodes
+Services
+External clients
+
+For application access, a simplified request flow is:
+
+Plain Text
+External Client
+↓
+Route / Ingress
+↓
+Ingress Controller / Router
+↓
+Service
+↓
+Pod endpoint
+
+Network policies can control allowed Pod/network communication.
+
+42. What is a Service?
+
+Answer:
+
+A Service provides a stable network abstraction for a set of Pods selected by labels.
+
+Pod IPs can change when Pods are recreated. Instead of clients tracking individual Pod IPs, they can communicate through the Service.
+
+Code
+oc get svc
+oc describe svc <service>
+43. Explain ClusterIP, NodePort and LoadBalancer.
+
+ClusterIP
+
+Provides a cluster-internal Service address and is a common default.
+
+NodePort
+
+Exposes a Service through a port on cluster nodes.
+
+LoadBalancer
+
+Requests integration with an external/cloud load-balancer implementation where supported.
+
+In OpenShift, external HTTP/HTTPS application exposure is commonly handled through OpenShift ingress and Routes.
+
+44. What is an OpenShift Route?
+
+Answer:
+
+A Route is an OpenShift resource used to expose a Service externally, primarily for HTTP/HTTPS-style application access.
+
+Check:
+
+Code
+oc get route
+
+Describe:
+
+Code
+oc describe route <route-name>
+
+A common flow is:
+
+Plain Text
+Client → Router → Route → Service → Pod
+ 
+45. What is the difference between Route and Ingress?
+
+Answer:
+
+An Ingress is a Kubernetes API resource for configuring HTTP/HTTPS ingress.
+
+A Route is an OpenShift-specific API for exposing services externally.
+
+For experienced interviews, emphasize that OpenShift supports Kubernetes networking concepts while also providing OpenShift-specific routing 
+capabilities.
+
+46. How does an external request reach an application?
+
+A simplified flow:
+
+Plain Text
+User
+↓
+DNS / Load-balancing infrastructure
+↓
+OpenShift Ingress/Router
+↓
+Route
+↓
+Service
+↓
+Ready Pod
+
+For troubleshooting, I test each layer rather than immediately restarting the application.
+
+47. What is the OpenShift Ingress Controller?
+
+Answer:
+
+The Ingress Controller manages ingress traffic to applications and operates the router components responsible for exposing application Routes.
+
+Administration involves checking the ingress configuration and router/ingress Pods when external application access has problems.
+
+48. What is a NetworkPolicy?
+
+Answer:
+
+NetworkPolicy defines allowed network communication for selected Pods.
+
+It can be used to control ingress and/or egress traffic based on configured selectors and rules.
+
+For example, we could design policies so that frontend Pods can communicate with backend Pods while unwanted workloads cannot.
+
+49. How do you restrict traffic between applications?
+
+Answer:
+
+Use Kubernetes NetworkPolicies.
+
+Start by checking existing policies:
+
+Code
+oc get networkpolicy
+
+Then inspect:
+
+Code
+oc describe networkpolicy <policy>
+
+Policies should be tested carefully because incorrect rules can break application-to-application communication.
+
+50. App works internally but not externally. What do you check?
+
+Answer:
+
+I work from the application outward:
+
+Plain Text
+Pod
+↓
+Readiness
+↓
+Service
+↓
+Endpoints
+↓
+Route
+↓
+Router/Ingress
+↓
+DNS/external path
+
+Commands:
+
+Code
+oc get pods
+oc get svc
+oc get endpoints
+oc get route
+oc describe route <route>
+
+I also verify TLS configuration when HTTPS is involved.
+
+51. What is DNS used for inside OpenShift?
+
+Answer:
+
+Cluster DNS provides service discovery.
+
+Applications can resolve Services by DNS names rather than hard-coded Pod IP addresses.
+
+When DNS fails, symptoms can appear as application-to-application connectivity issues even when the target Pods themselves are healthy.
+
+52. How do Pods communicate with each other?
+
+Answer:
+
+OpenShift cluster networking provides Pod network connectivity.
+
+Applications normally use Services and DNS for stable service discovery instead of depending directly on changing Pod IP addresses.
+
+NetworkPolicy can restrict otherwise permitted network flows.
+
+53. How do Pods on different nodes communicate?
+
+Answer:
+
+The cluster networking implementation provides connectivity across nodes.
+
+From an application perspective, this presents Pod networking across the cluster, subject to configuration such as NetworkPolicies.
+
+For troubleshooting I check:
+
+Code
+oc get pods -o wide
+oc get nodes
+oc get networkpolicy
+54. Service IP versus Pod IP?
+
+Pod IP
+
+Associated with a particular Pod
+Can change when the Pod is replaced
+
+Service IP
+
+Stable virtual address associated with a Service
+Represents a selected backend set of Pods
+
+Therefore, applications should generally use Services rather than hardcoding Pod addresses.
+
+55. How do you troubleshoot DNS issues?
+
+Answer:
+
+My approach:
+
+Verify the target Service.
+Validate Service endpoints.
+Test hostname resolution from an appropriate workload.
+Check cluster DNS Pods/operators.
+Check NetworkPolicies.
+Investigate node/network issues if failures are widespread.
+
+Useful commands:
+
+Code
+oc get svc
+oc get endpoints
+oc get pods -n openshift-dns
+Section 4: Storage
+56. Explain OpenShift persistent storage.
+
+Answer:
+
+Containers and Pods are disposable, but many applications require data to survive Pod replacement.
+
+OpenShift/Kubernetes storage uses concepts such as:
+
+Plain Text
+Application
+↓
+PVC
+↓
+PV
+↓
+Storage backend
+
+StorageClass can enable dynamic provisioning.
+
+57. What is a PersistentVolume?
+
+Answer:
+
+A PersistentVolume, or PV, represents storage made available to the cluster through a storage implementation.
+
+Check:
+
+Code
+oc get pv
+
+A workload normally requests storage through a PVC rather than managing PVs directly.
+
+58. What is a PersistentVolumeClaim?
+
+Answer:
+
+A PVC is a workload's request for persistent storage.
+
+Example fields include:
+
+Storage capacity
+Access mode
+StorageClass
+
+Check:
+
+Code
+oc get pvc
+oc describe pvc <pvc>
+59. What is a StorageClass?
+
+Answer:
+
+A StorageClass describes a class of storage and the provisioning configuration used for it.
+
+Check:
+
+Code
+oc get storageclass
+
+It is commonly used to support dynamic volume provisioning.
+
+60. What is dynamic provisioning?
+
+Answer:
+
+Dynamic provisioning allows storage to be provisioned automatically in response to an appropriate PVC instead of administrators manually preparing 
+every PV beforehand.
+
+Conceptually:
+
+Plain Text
+PVC → StorageClass → Provisioner/CSI → Storage
+61. Explain RWO, ROX and RWX.
+
+Answer:
+
+The main access-mode terms are:
+
+RWO – ReadWriteOnce
+
+Volume can be mounted read-write according to RWO access semantics.
+
+ROX – ReadOnlyMany
+
+Multiple nodes can mount the volume read-only.
+
+RWX – ReadWriteMany
+
+Multiple nodes can mount the volume read-write.
+
+The storage backend and driver must support the required mode.
+
+62. PVC stuck Pending. What do you check?
+Code
+oc get pvc
+oc describe pvc <pvc>
+oc get pv
+oc get storageclass
+
+I investigate:
+
+StorageClass
+Provisioner/CSI status
+Requested capacity
+Access mode
+Matching PV availability when static provisioning is used
+Events
+Storage backend issues
+63. What happens to storage when a Pod is deleted?
+
+Answer:
+
+Deleting a Pod does not inherently mean persistent application data must be deleted.
+
+A replacement Pod can mount the same claim where the workload/storage configuration permits it.
+
+Persistent storage lifecycle is controlled separately through Kubernetes storage objects and their configured policies.
+
+64. How do StatefulSets use persistent storage?
+
+Answer:
+
+StatefulSets can use volumeClaimTemplates to provide persistent storage associated with individual stateful Pod identities.
+
+For example:
+
+Plain Text
+db-0 → PVC-0
+db-1 → PVC-1
+db-2 → PVC-2
+
+This is useful when each replica requires its own persistent data.
+
+65. How do you expand persistent storage?
+
+Answer:
+
+First verify:
+
+Code
+oc get storageclass
+oc get pvc
+
+Then confirm the storage class/driver supports the required expansion.
+
+The PVC request can then be increased when supported.
+
+I would validate both the Kubernetes volume status and the filesystem/application-visible capacity because volume expansion behavior depends on 
+the storage implementation and filesystem.
+
+Section 5: ConfigMaps and Secrets
+66. What is a ConfigMap?
+
+Answer:
+
+A ConfigMap stores non-sensitive application configuration separately from the container image.
+
+Examples:
+
+Application properties
+Feature settings
+URLs
+Configuration files
+Code
+oc get configmap
+67. What is a Secret?
+
+Answer:
+
+A Secret is a Kubernetes resource designed for sensitive application data such as:
+
+Passwords
+Tokens
+Keys
+Certificates
+Code
+oc get secrets
+
+Access to secrets should be tightly controlled using RBAC.
+
+68. ConfigMap versus Secret?
+
+ConfigMap
+
+Intended for non-sensitive configuration.
+
+Secret
+
+Intended for sensitive information.
+
+Interview answer:
+
+I use ConfigMaps for normal application configuration and Secrets for sensitive information such as passwords, keys, tokens and certificates.
+
+69. How can a ConfigMap be mounted into a Pod?
+
+Answer:
+
+Common methods are:
+
+Mount as configuration files through a volume
+Expose values as environment variables
+
+A volume-based example:
+
+YAML
+volumes:
+- name: app-config
+configMap:
+name: my-config
+ 
+
+Then the container uses an appropriate volumeMount.
+
+70. How do you provide a Secret to a container?
+
+Answer:
+
+A Secret can be exposed through supported mechanisms such as:
+
+Environment variables
+Mounted files/volumes
+
+For production environments, permissions should follow least-privilege principles.
+
+71. How do you change configuration without rebuilding the image?
+
+Answer:
+
+Externalize application configuration using:
+
+ConfigMaps
+Secrets
+
+Then configuration can be updated separately from the application container image.
+
+Whether the application automatically observes a new value depends on how the application consumes that configuration. Some applications require 
+a restart or rollout to use changed values.
+
+72. How do you manage TLS certificates in OpenShift?
+
+Answer:
+
+The exact implementation depends on where TLS terminates.
+
+For application Routes, I first determine:
+
+TLS termination model
+Certificate ownership/source
+Relevant Route/Secret configuration
+Certificate validity
+Hostnames/SANs
+Trust chain
+
+Useful inspection commands can include:
+
+Code
+oc get route
+oc describe route <route>
+oc get secrets
+
+For production certificate changes, I validate connectivity and TLS behavior after the update.
+
+Section 6: Security
+73. Explain OpenShift RBAC.
+
+Answer:
+
+RBAC stands for Role-Based Access Control.
+
+It controls:
+
+Plain Text
+Who
+↓
+Can perform what action
+↓
+On which resource
+↓
+Within which scope
+
+Important resources include:
+
+Role
+ClusterRole
+RoleBinding
+ClusterRoleBinding
+
+Useful check:
+
+Code
+oc auth can-i get pods
+74. Role versus ClusterRole?
+
+Role
+
+Defines permissions within a namespace.
+
+ClusterRole
+
+Defines reusable or cluster-scoped permission rules.
+
+ClusterRoles can also be bound within a namespace depending on the intended permissions.
+
+75. RoleBinding versus ClusterRoleBinding?
+
+RoleBinding
+
+Grants permissions in a particular namespace.
+
+ClusterRoleBinding
+
+Grants a ClusterRole across cluster scope.
+
+This distinction is important when applying least privilege.
+
+76. What is a ServiceAccount?
+
+Answer:
+
+A ServiceAccount provides an identity for processes running in Pods.
+
+Applications can use ServiceAccount identity when interacting with the Kubernetes/OpenShift API, subject to RBAC permissions.
+
+Check:
+
+Code
+oc get serviceaccount
+77. How do you give an application permission to access OpenShift APIs?
+
+Answer:
+
+A normal design is:
+
+Create/use a ServiceAccount.
+Define appropriate minimum permissions through Role/ClusterRole.
+Bind the permissions to the ServiceAccount.
+Configure the Pod to use that ServiceAccount.
+Verify authorization.
+
+For example:
+
+Code
+oc auth can-i get pods --as=system:serviceaccount:<namespace>:<serviceaccount>
+
+Always follow least privilege.
+
+78. What is Security Context Constraints?
+
+Answer:
+
+Security Context Constraints, or SCCs, are OpenShift security controls that govern security-sensitive aspects of how Pods can run.
+
+They can influence things such as:
+
+User/group IDs
+Privileged containers
+Capabilities
+Host access
+Volume types
+Other security-context settings
+
+Check:
+
+Code
+oc get scc
+79. SCC versus Kubernetes Pod Security?
+
+Answer:
+
+Both relate to controlling workload security, but they are different mechanisms.
+
+SCC is an OpenShift-specific admission/security mechanism.
+Kubernetes Pod Security is based on Kubernetes Pod Security Standards and admission controls.
+
+In an OpenShift interview, I would specifically understand SCC because many real application migration issues relate to OpenShift workload 
+security restrictions.
+
+80. Why can a Docker/Kubernetes application fail on OpenShift due to permissions?
+
+Answer:
+
+One common reason is that the image assumes it will run with a specific or privileged user, while OpenShift security controls may require more 
+restrictive execution.
+
+Applications can fail trying to write to directories that aren't writable by their runtime identity.
+
+I check:
+
+Code
+oc describe pod <pod>
+oc logs <pod>
+oc get scc
+
+The better solution is generally to make the image compatible with secure non-root operation rather than unnecessarily broadening privileges.
+
+81. How do you determine which SCC applies?
+
+Useful administration commands include:
+
+Code
+oc get scc
+oc describe pod <pod>
+
+For investigation, I look at Pod security settings, service account and admission-related information.
+
+A useful authorization-style command is:
+
+Code
+oc adm policy who-can use scc/<scc-name>
+ 
+
+I avoid changing SCC permissions until I understand exactly which application requirement is failing.
+
+82. How should sensitive credentials be handled?
+
+Answer:
+
+Use Secrets rather than storing credentials directly in:
+
+Container images
+Source repositories
+Deployment manifests in plaintext
+Application code
+
+Also:
+
+Apply restrictive RBAC.
+Limit who can access Secrets.
+Integrate with an enterprise secrets solution where required.
+Rotate credentials according to organizational policy.
+Section 7: Administration
+83. How do you check overall OpenShift cluster health?
+
+Answer:
+
+My initial health checklist:
+
+Code
+oc get nodes
+oc get clusteroperators
+oc get clusterversion
+oc get pods -A
+oc get events -A --sort-by=.lastTimestamp
+oc adm top nodes
+
+I specifically look for:
+
+Node NotReady
+Degraded/unavailable ClusterOperators
+Pods failing/restarting
+Resource pressure
+Persistent errors/events
+84. How do you check node status?
+Code
+oc get nodes
+
+Detailed check:
+
+Code
+oc describe node <node-name>
+
+Resource utilization:
+
+Code
+oc adm top nodes
+
+Workloads on a node:
+
+Code
+oc get pods -A -o wide --field-selector spec.nodeName=<node-name>
+85. What does Node NotReady mean, and how do you troubleshoot it?
+
+Answer:
+
+It indicates the control plane is not seeing the node as healthy/ready to host workloads normally.
+
+I investigate:
+
+Code
+oc describe node <node>
+oc get pods -A -o wide
+oc get events -A --sort-by=.lastTimestamp
+
+Then review:
+
+Node conditions
+kubelet health
+Container runtime
+Disk pressure
+Memory pressure
+Network connectivity
+Node OS health
+
+For production, I assess running workloads and redundancy before disruptive actions.
+
+86. How do you cordon a node?
+Code
+oc adm cordon <node-name>
+
+This marks the node unschedulable for new workload scheduling.
+
+Typical use case:
+
+Before planned node maintenance.
+
+87. How do you drain a node?
+
+Example:
+
+Code
+oc adm drain <node-name> --ignore-daemonsets --delete-emptydir-data
+
+Drain attempts to safely evict applicable workloads from a node.
+
+Before running it in production, I check:
+
+Application replicas
+PodDisruptionBudgets
+Stateful workloads
+Local/ephemeral data
+Capacity on remaining nodes
+88. Cordon versus drain?
+
+Cordon
+
+Prevents new Pods from being scheduled onto the node.
+
+Drain
+
+Evicts applicable existing workloads in preparation for maintenance and also handles making the node unschedulable as part of the maintenance 
+workflow.
+
+Easy memory trick:
+
+Cordon stops new scheduling. Drain prepares the node by moving evictable workloads away.
+
+89. How do you make the node schedulable again?
+Code
+oc adm uncordon <node-name>
+
+Then:
+
+Code
+oc get nodes
+
+Before uncordoning after maintenance, I verify the node is healthy.
+
+90. What is Machine Config Operator?
+
+Answer:
+
+The Machine Config Operator, MCO, manages operating-system and machine configuration for relevant OpenShift nodes.
+
+It is an important OpenShift component for managing node-level configuration declaratively.
+
+For troubleshooting:
+
+Code
+oc get clusteroperator machine-config
+oc get machineconfig
+oc get machineconfigpool
+91. What is MachineConfig?
+
+Answer:
+
+MachineConfig represents node/OS-level configuration managed by the Machine Config Operator.
+
+It can relate to machine-level configuration such as files and system settings supported by the platform's machine configuration architecture.
+
+Check:
+
+Code
+oc get machineconfig
+
+and:
+
+Code
+oc get machineconfigpool
+
+Because changes can roll through nodes, production MachineConfig changes must be handled carefully.
+
+92. What are ClusterOperators, and how do you troubleshoot a degraded Operator?
+
+Answer:
+
+ClusterOperators expose status for major OpenShift platform components/operators.
+
+Start with:
+
+Code
+oc get clusteroperators
+ 
+
+Short form:
+
+Code
+oc get co
+
+Then inspect the affected Operator:
+
+Code
+oc describe co <operator-name>
+
+I check conditions such as:
+
+Available
+Progressing
+Degraded
+
+Then investigate the specific Operator's Pods, events and related resources rather than restarting components blindly.
+
+Section 8: Experienced Scenario-Based Questions
+93. A Pod is in CrashLoopBackOff. Explain your complete troubleshooting approach.
+
+Answer:
+
+I would say:
+
+First, I avoid restarting or deleting the Pod blindly because that may temporarily hide the actual cause.
+
+Step 1: Check status
+
+Code
+oc get pods
+
+Step 2: Describe Pod
+
+Code
+oc describe pod <pod>
+
+I review container state, exit reason, restart count and events.
+
+Step 3: Logs
+
+Code
+oc logs <pod>
+oc logs <pod> --previous
+
+For multiple containers:
+
+Code
+oc logs <pod> -c <container>
+
+Step 4: Configuration
+
+Check:
+
+Code
+oc get configmap
+oc get secrets
+
+Step 5: Resources
+
+Code
+oc adm top pod <pod>
+
+Review requests/limits in the workload definition.
+
+Step 6: Probes
+
+Inspect:
+
+Startup probe
+Readiness probe
+Liveness probe
+
+Step 7: Dependencies
+
+Validate required:
+
+Database
+DNS
+APIs/services
+Storage
+Certificates
+
+Step 8: Fix and validate
+
+After correcting the root cause:
+
+Code
+oc rollout status deployment/<deployment>
+oc get pods
+
+Then validate logs and application health.
+
+94. Pod is stuck in Pending. How do you troubleshoot?
+
+Answer:
+
+First:
+
+Code
+oc describe pod <pod>
+
+Scheduler-related events often identify why the Pod cannot be placed.
+
+Then:
+
+Code
+oc get nodes
+oc adm top nodes
+oc get pvc
+oc get events --sort-by=.lastTimestamp
+
+I check:
+
+Resources
+
+CPU requests
+Memory requests
+Node capacity
+
+Scheduling
+
+Node selector
+Node affinity/anti-affinity
+Taints
+Tolerations
+
+Storage
+
+PVC Pending
+StorageClass
+Provisioning failures
+
+Node status
+
+Ready/NotReady
+Unschedulable nodes
+Pressure conditions
+
+The key is to identify why the scheduler cannot place the Pod before changing configuration.
+
+95. Pods are Running but users cannot access the application. How do you troubleshoot?
+
+Answer:
+
+I troubleshoot layer by layer.
+
+Step 1: Pod
+Code
+oc get pods -o wide
+
+Make sure the application is Ready, not merely Running.
+
+Step 2: Logs
+Code
+oc logs <pod>
+Step 3: Service
+Code
+oc get svc
+oc describe svc <service>
+
+Validate selectors and ports.
+
+Step 4: Endpoints
+Code
+oc get endpoints <service>
+
+If there are no expected endpoints, I investigate Pod labels, selectors and readiness.
+
+Step 5: Route
+Code
+oc get route
+oc describe route <route>
+Step 6: TLS/DNS
+
+For HTTPS applications, verify:
+
+Certificate
+Hostname
+TLS configuration
+DNS resolution
+
+My troubleshooting flow is:
+
+Plain Text
+Pod
+↓
+Readiness
+↓
+Service
+↓
+Endpoints
+↓
+Route
+↓
+Ingress/Router
+↓
+DNS/external connectivity
+
+That's a strong production-support answer because it shows structured troubleshooting.
+
+96. One worker node suddenly becomes NotReady. What will you do?
+
+Answer:
+
+I first assess the node and workload impact.
+
+Code
+oc get nodes
+oc describe node <node>
+
+Then:
+
+Code
+oc get pods -A -o wide --field-selector spec.nodeName=<node>
+oc adm top nodes
+
+I check node conditions for:
+
+Memory pressure
+Disk pressure
+PID/resource issues
+Network availability
+
+Then investigate the host side:
+
+kubelet
+CRI-O/runtime
+Filesystem
+CPU/memory
+Network connectivity
+OS-level problems
+
+In a production environment I avoid immediate reboot/restart until I understand workload impact and whether application replicas are available 
+elsewhere.
+
+97. Application CPU suddenly becomes high. How do you troubleshoot?
+
+Answer:
+
+First identify where CPU consumption is occurring:
+
+Code
+oc adm top pods
+oc adm top nodes
+
+Then inspect the affected workload:
+
+Code
+oc describe pod <pod>
+oc logs <pod>
+
+I compare:
+
+CPU usage
+CPU requests
+CPU limits
+Replica count
+HPA behavior
+
+Then correlate high CPU with:
+
+Traffic increase
+Application errors
+Recent deployment
+Configuration change
+Dependency issues
+Application workload/process behavior
+
+Check HPA:
+
+Code
+oc get hpa
+oc describe hpa <hpa-name>
+
+I would not simply increase CPU immediately. First I determine whether the increased usage is legitimate load or an application fault.
+
+98. New release is causing errors. How do you roll it back?
+
+Answer:
+
+First inspect rollout status/history:
+
+Code
+oc rollout status deployment/<name>
+oc rollout history deployment/<name>
+
+If rollback is appropriate:
+
+Code
+oc rollout undo deployment/<name>
+
+Then:
+
+Code
+oc rollout status deployment/<name>
+oc get pods
+
+Finally validate:
+
+Pod readiness
+Application logs
+Service endpoints
+Application functionality
+Monitoring/alerts
+
+The incident is not considered resolved simply because Pods are Running.
+
+99. How would you deploy an application without downtime?
+
+Answer:
+
+This is one of the most important experienced-level answers.
+
+For a production deployment, I would use multiple application replicas, rolling deployment and correctly configured readiness probes. 
+The new Pods should become Ready before old capacity is removed from service.
+
+For example:
+
+YAML
+strategy:
+type: RollingUpdate
+rollingUpdate:
+maxUnavailable: 0
+maxSurge: 1
+
+Conceptually:
+
+Plain Text
+Version 1
+[P1] [P2] [P3]
+ 
+↓ deployment
+ 
+[P1] [P2] [P3] [New-P1]
+ 
+↓ readiness successful
+ 
+[P2] [P3] [New-P1] [New-P2]
+ 
+↓
+ 
+[New-P1] [New-P2] [New-P3]
+
+Monitor:
+
+Code
+oc rollout status deployment/<name>
+
+Also verify:
+
+Code
+oc get pods
+oc get endpoints
+
+For important production applications, I'd consider:
+
+Rolling strategy
+Blue-green strategy
+Canary releases
+Readiness/startup probes
+PodDisruptionBudget
+Multiple replicas
+Sufficient capacity
+Backward-compatible database changes
+Rollback plan
+
+Critical interview point: even a technically sound rolling update cannot guarantee application-level zero downtime if the application, 
+external dependencies or database changes are incompatible with overlapping old/new versions.
+
+100. Describe an OpenShift production incident you handled.
+
+For your infrastructure/production-support background, you can answer in a Situation → Investigation → Action → Validation → Prevention format.
+
+Interview-ready answer:
+
+We received an application availability alert for a production workload running on OpenShift. My first priority was to identify the affected 
+components and determine the impact without making unnecessary changes.
+
+I checked the Pods using oc get pods and identified containers that were repeatedly restarting. I then used oc describe pod to review events 
+and container status and oc logs --previous to retrieve logs from the failed container instance.
+
+I correlated the error with the application's configuration, resource allocation, readiness/liveness probes and dependent services. 
+Once the root cause was identified, we corrected the relevant application or configuration issue and initiated a controlled rollout.
+
+I monitored the deployment using oc rollout status, confirmed that all expected replicas became Ready, validated Service endpoints and tested 
+the application through its Route.
+
+Finally, I monitored the application for recurring errors and documented the root cause, resolution and preventive action. Where appropriate, 
+we also reviewed monitoring thresholds, probes and resource configuration to detect similar issues earlier.
+
+OpenShift Command Cheat Sheet for Interviews
+Cluster Health
+Code
+oc get nodes
+oc get co
+oc get clusterversion
+oc get pods -A
+oc get events -A --sort-by=.lastTimestamp
+oc adm top nodes
+Pod Troubleshooting
+Code
+oc get pods
+oc get pods -o wide
+oc describe pod <pod>
+oc logs <pod>
+oc logs <pod> --previous
+oc logs -f <pod>
+oc exec -it <pod> -- /bin/sh
+Deployments
+Code
+oc get deployments
+oc describe deployment <name>
+oc rollout status deployment/<name>
+oc rollout history deployment/<name>
+oc rollout undo deployment/<name>
+oc scale deployment/<name> --replicas=3
+Networking
+Code
+oc get svc
+oc get endpoints
+oc get route
+oc describe route <route>
+oc get networkpolicy
+Storage
+Code
+oc get pv
+oc get pvc
+oc describe pvc <pvc>
+oc get storageclass
+Security
+Code
+oc get sa
+oc get role
+oc get rolebinding
+oc get clusterrole
+oc get clusterrolebinding
+oc get scc
+oc auth can-i get pods
+Node Maintenance
+Code
+oc adm cordon <node>
+oc adm drain <node> --ignore-daemonsets --delete-emptydir-data
+oc adm uncordon <node>
+Operators
+Code
+oc get clusteroperators
+oc describe co <operator>
+oc get machineconfig
+oc get machineconfigpool
+10 Troubleshooting Flows Worth Memorizing
+
+For an experienced OpenShift interview, these are more valuable than memorizing 100 definitions.
+
+1. CrashLoopBackOff
+Plain Text
+Pod status
+→ Describe
+→ Events
+→ Current logs
+→ Previous logs
+→ Exit reason
+→ ConfigMap/Secret
+→ Probes
+→ Resources
+→ Dependencies
+→ Fix
+→ Validate
+2. Pending Pod
+Plain Text
+Describe Pod
+→ Scheduler events
+→ Node availability
+→ CPU/Memory requests
+→ Taints/Tolerations
+→ Affinity
+→ PVC
+→ StorageClass
+3. Application inaccessible
+Plain Text
+Pod
+→ Readiness
+→ Service
+→ Endpoints
+→ Route
+→ Router/Ingress
+→ TLS/DNS
+→ External network
+4. ImagePullBackOff
+Plain Text
+Image name/tag
+→ Registry
+→ Authentication
+→ Pull Secret
+→ Network/DNS
+5. Node NotReady
+Plain Text
+Node conditions
+→ Workload impact
+→ kubelet
+→ CRI-O
+→ CPU/Memory/Disk
+→ Network
+→ OS
+→ Recovery
+6. PVC Pending
+Plain Text
+PVC Events
+→ StorageClass
+→ CSI/Provisioner
+→ Access Mode
+→ Requested Size
+→ Available/Provisioned PV
+→ Backend Storage
+7. High CPU
+Plain Text
+oc adm top
+→ Pod
+→ Node
+→ Requests/Limits
+→ HPA
+→ Logs
+→ Traffic
+→ Recent Changes
+→ Application Cause
+8. Failed deployment
+Plain Text
+Rollout Status
+→ New Pods
+→ Events
+→ Logs
+→ Readiness
+→ Dependencies
+→ Rollback if required
+→ Validate
+9. Permission problem
+Plain Text
+ServiceAccount
+→ RBAC
+→ oc auth can-i
+→ SCC
+→ Pod Security Context
+→ Filesystem Permissions
+10. Production deployment
+Plain Text
+Multiple Replicas
+→ Readiness
+→ Rolling Strategy
+→ Deploy
+→ Monitor Rollout
+→ Validate Endpoints
+→ Functional Test
+→ Monitor
+→ Rollback if required
+Final interview tip
+
+Given your middleware + Linux + WebSphere + production-support background, don't answer OpenShift questions only with definitions.
+
+A stronger experienced answer sounds like:
+
+“First I check the current state using oc get. Then I use oc describe to inspect events and configuration. After that I check 
+application/container logs 
+using oc logs, including --previous for restarted containers. I correlate the issue with resources, networking, storage, probes and 
+dependencies before taking corrective action. After the fix, I validate Pod readiness, Service endpoints, Route connectivity and monitoring.”
+
+
+AWS Devops:-
+=======================
+Class -1
+
+what is cloud ?
+
+what is public cloud and private cloud?
+
+why people moving to the private cloud now a days ?
+
+why people are using mostly AWS cloud ?
+
+Create a new AWS account setup and login ?
+
+
+Class -2 :-
+
+AWS IAM :- Identity Access Management
+-> Users
+->Groups
+-> Policies
+-> Roles
+
+
+Class 3:-
+
+EC2- Elastic cloud compute:-
+Create an EC2 ubuntu instance
+Login the ubuntu instance
+update the packages in the ubuntu by using command sudo su apt update
+install jenkins package and enable port 8080 in the AWS EC2 security .
+Login Jenkins application by using public IP address and port 8080 .
+
+
+class 4 :- 
+Virtual private Cloud:- (Components)
+
+Traffic flows with in VPC to the application-
+
+-> User
+->Internet Gateway
+
+->NACL :- An NACL (Network Access Control List) in AWS is an optional layer of security for your Amazon Virtual Private Cloud (VPC) that 
+acts as a stateless firewall at the subnet level. It controls which inbound and outbound traffic is allowed or denied to flow in and out of 
+one or more subnets.
+
+->Load Balancer
+-> Route table
+-> Security group
+-> Subnet
+-> Application
+
+
+-> NAT
+
+Class 5 :-
+AWS security group & NACL :-
+
+<img src="AWS_SecurityGroup.png" alt="Screenshot">
+
+
+Class 6 :-
+Route53- Componenets:-
+
+Domain Registration 
+Hosted Zones
+
+
+Class 7 :-
+AWS project used in Production -
+
+AWS_Project_Prod.png
+
+-> This Example Demonstrates how to create a VPC that you can use for servers in a production environment .
+To improve resiliency, you deploy the servers in two availability zones, by using an auto scaling group and an Application Load Balancer.
+For additional Security, you deploy the servers in private subnets . The servers receive request through the load balancer. The servers can connect
+to the internet by using a NAT gateway. To improve resiliency, You deploy the NAT gateway in both availability zones.
+
+Bastion Host :-
+
+
+
+Class 8:-
+
+AWS interview questions :-
+
+1. You have been assigned to design a VPC architecture for a 2-tier application. The application needs to be highly available and scalable.
+How would you design the VPC architecture ?
+
+In this scenario, i would design a VPC architecture in the following way.
+
+I would create 2 subnets : public and private . The public subnet would contain the Load balancers and can be accessible from the internet. The
+private subnet would host the application servers.
+
+I would distribute the subnets across multiple availability zones for high availability . Additionally, I would configure auto scaling groups for the 
+application servers.
+
+
+2. Your organization has a VPC with multiple subnets. you want to restrict outbound internet access for resources in one subnet. But allow outbound internet
+access for resource in another subnet. How would you achive this?
+
+To restrict outbound internet access for resources in one subnet, we can modify the route table associated with that subnet. in the route table
+we can remove the default route (0.0.0.0/0)that points to an internet gateway.
+
+This would prevent resources in that subnet from accessing the internet. For the subnet where outbound internet access is required, we can keep 
+the default route pointing to the internet gateway.
+
+
+3. You have a VPC with a public subnet and a private subnet. Instances in the private subnet need to access the internet for software updates.
+How would you allow internet access for instances in the private subnet ?
+
+To allow internet access for instances in the private subnet, we can use Gateway or a NAT instance. 
+
+We would place the NAT Gateway/instance in the public subnet and configure the private subnet route table to send outbound traffic to the 
+NAT/Gateway instance . This way , instances in the private subnet can access the internet through the NAT Gateway/instance.
+
+4. You have launced EC2 instances in your VPC, and you want them to communicate with each other using private IP addresses. what steps would 
+you take to enable this communication ?
+
+By default, instances within the same VPC can communicate with each other using private IP addresses.
+
+To ensure this communication , we need to make sure that the instances are launched in the same VPC and are placed in the same subnet or subnets that are
+connected through a peering connection or a VPC peering link .
+
+Additionally, we should check the security groups associated with the instances to ensure that the necessary inbound and outbound rules are 
+configured to allow communication between them .
+
+5. you want to implement strict network access control for your VPC resources. How would you achieve this ?
+
+To implement granular network access control for VPC resources, we can use network access controls (NACls).
+
+NACLs are stateless and operate at the subnet level. we can define inbound and outbound rules in the NACLs to allow or deny traffic based on 
+source and destination IP addresses , ports and protocols.
+
+By carefully configuring NACL rules, we can enforce fine-grained access control for traffic entering and leaving the subnets .
+
+
+6. your organization requires an isolated environment within the VPC for running sensitive workloads . How would you setup this isolated environment?
+
+To setup and isolated environment with in the VPC, we can create a subnet with no internet gateway attached.
+
+This subnet, Known as an "isolated subnet", will not have direct internet connectivity. we can place the sensitive workloads in this subnet,
+ensuring that they are protected from inbound and outbound internet traffic.
+
+However, if these workloads require outbound internet access, we can setup a NAT Gateway or NAT instance in a different subnet and configure the 
+isolated subnets route table to send outbound traffic through the NAT Gateway/instance.
+
+
+7. Your application needs to access AWS services , such as S3 securely with in 	your VPC. How would you achieve this ?
+
+To securely access AWS services with in the VPC , we can use VPC endpoints.
+
+VPC endpoints allow instances in the VPC to communicate with AWS services privately, with out requiring internet gateways or NAT gateways.
+
+we can create VPC endpoints for specific AWS services , such as S3 and DynamoDB and associated them with the VPC.
+
+This enables Secure and efficient communication between the instances in the VPC and the AWS services. 
+
+
+8. what is the difference between NACL and Subnet ? Explain with a use case ?
+
+For example, I want to design a security architecture, I would see a combination of NACls and security groups . At the subnet level , I would 
+configure NACLs to enfore inbound and outbound traffic restricitions based on source and destination IP addresses, ports and protocols . NACLs are 
+stateless and can provide an additional layer of defense by filtering traffic at the subnet boundary. 
+
+At the instance level , I would leverage security  groups to control inbound and outbound traffic. security groups are stateful and operate at the 
+instance level. By carefully defining security grouo rules, i can allow or deny specific traffic to and from the instances based on the applications 
+security requirements.
+
+BY combining NACLs and security groups , I can achieve granular security controls at both the network and instance level, providing defense-in-depth 
+for the sensitive application.
+
+
+9: What is the difference between IAM users, groups, roles and policies ?
+
+A: IAM User: An IAM user is an identity within AWS that represents an individual or application needing access to AWS resources. IAM users have 
+permanent long-term credentials, such as a username and password, or access keys (Access Key ID and Secret Access Key). 
+IAM users can be assigned directly to IAM policies or added to IAM groups for easier management of permissions.
+
+IAM Role: An IAM role is similar to an IAM user but is not associated with a specific individual. Instead, it is assumed by entities such as 
+IAM users, applications, or services to obtain temporary security credentials. IAM roles are useful when you want to grant permissions to 
+entities that are external to your AWS account or when you want to delegate access to AWS resources across accounts. IAM roles have policies 
+attached to them that define the permissions granted when the role is assumed.
+
+IAM Group: An IAM group is a collection of IAM users. By organizing IAM users into groups, you can manage permissions collectively. 
+IAM groups make it easier to assign permissions to multiple users simultaneously. Users within an IAM group inherit the permissions assigned 
+to that group. For example, you can create a "Developers" group and assign appropriate policies to grant permissions required for developers 
+across your organization.
+
+IAM Policy: An IAM policy is a document that defines permissions and access controls in AWS. IAM policies can be attached to IAM users, IAM roles, 
+and IAM groups to define what actions can be performed on which AWS resources. IAM policies use JSON (JavaScript Object Notation) syntax to specify 
+the permissions and can be created and managed independently of the users, roles, or groups. IAM policies consist of statements that include the 
+actions allowed or denied, the resources on which the actions can be performed, and any additional conditions.
+
+
+10: You have a private subnet in your VPC that contains a number of instances that should not have direct internet access. However, you still 
+need to be able to securely access these instances for administrative purposes. How would you set up a bastion host to facilitate this access?
+
+A: To securely access the instances in the private subnet, you can set up a bastion host (also known as a jump host or jump box). The bastion host 
+acts as a secure entry point to your private subnet. 
+Here's how you can set up a bastion host:Create a new EC2 instance in a public subnet, which will serve as the bastion host. Ensure that this 
+instance has a public IP address or is associated with an Elastic IP address for persistent access.
+
+Configure the security group for the bastion host to allow inbound SSH (or RDP for Windows) traffic from your IP address or a restricted range 
+of trusted IP addresses. This limits access to the bastion host to authorized administrators only.
+
+Place the instances in the private subnet and configure their security groups to allow inbound SSH (or RDP) traffic from the bastion host security 
+group.
+      
+SSH (or RDP) into the bastion host using your private key or password. From the bastion host, you can then SSH (or RDP) into the instances in 
+the private subnet using their private IP addresses.
+
+
+
+Class 09:- 
+
+AWS S3 Buckets deep dive:-
+
+1. what is S3 ? (Simple storage service)
+Scalable
+High available 
+Secure
+Cost efective and Performance
+
+Cloud storage service providede by Amazon web service (AWS).
+It allows you to store and retreive any amount of data from anywhere on the web.
+
+
+Class 10:-
+AWS CLI Deep Dive-
+
+
+Docker full course;-
+============================
+-> Docker Multi stage Builds:-1.Multi stage
+							  2. Distroless
+							  
+							  
+-> Multi stage Build :- Multi-stage builds separate the build environment from the runtime environment. 
+Only the final executable artifacts are copied to the production image, reducing image size, improving security, and speeding up deployments.
+
+-> Distroless build :-Distroless Images are minimal container images that include only the application runtime and required libraries, 
+without package managers, shells, or OS utilities. They provide a smaller attack surface, improved security, and reduced image size, 
+making them ideal for production Kubernetes workloads.
+
+For production-grade applications, the recommended approach is Multi-Stage Build + Distroless Base Image.
+
+
+
+
+-> Docker Network:- 
+
+1. Container 1 talks to container 2
+2. container 1 isolation to container 2
+
+-> Bridge networking  (Docker Zero)
+-> Host networking
+-> overlay Networking
+
+command to check the container ipaddress
+docker inspect <container name>
+
+docker exec -it <container name> /bin/bash -> command to login to the docker container
+
+
+docker network ls -> command to check the networks details of the containers all
+
+docker network create secure-network -> command to create a bridge network 
+
+docker run -d --name finance --network=secure-network nginx:latest  -> It will create a finance container with secure network (it won't talk to the another conatianer hosted in the same VM)
+
+
+
+Docker Bind Mounts & Volumes :- 
+
+docker volume ls -> It will list the volumes 
+
+Docker create volume Raghavendra  -> It will create volume called Raghavendra
+docker volume inspect <Raghavendra> -> It will show the details of the volume Raghavendra
+docker volume rm raghavendra -> It will delete the raghavendra volume.
+
+
+
+Docker Notes:-
+========================
+https://www.bing.com/videos/riverview/relatedvideo?q=kubernetes+full+course+youtube&mid=B695E493D342C147EBC9B695E493D342C147EBC9&churl=&FORM=VIRE
+
+
+
+
+Docker:- Docker is a free and open source software .
+containeraziton:- Integrating Application code and Dependencies(softwares and versions) in a single unit is called containeraziton.
+
+Docker:-
+-> Docker file -> It contains set of instructions to build docker image
+-> Docker image -> it is a package which  contains code + dependencies
+-> Docker Registry-> it is a place where  we can store  our docker images 
+-> Docker containeraziton -> when we run docker image  then docker container  will be created. Our application will execute inside docker container.
+
+Note:- Every docker container is a virtual machine.
+
+
+1. Create a Linux machine by using AWS EC2 instance .
+2. Login to the linux instance by using mobaxterm user as a ec2.
+3. install docker 
+-> sudo yum update -y
+-> sudo yum update docker -y
+-> sudo service docker start
+
+4. Add EC2 user to the docker group
+-> sudo usermod -aG docker ec2-user
+-> exit
+
+5. Restart the linux machine 
+6. docker -v -> to check the docker version (docker version 24.0.5, build ced 0996)
+7. docker info -> server and client details
+Commands:-
+docker images-> it will display the docker images are available in our system.
+docker ps:- it will list the running docker container.
+docker pull <image name/image id> -> To download the docker image
+docker run < image name/image id> -> To run the docker image (Container creation)
+docker rmi < image name/image id> -> To delete the docmer image
+docker rm < container id> -> To delete the docker container 
+docker ps -a :- It will display docker containers status (stopped/started).
+docker system prune -a -> It will delete the stopped containers and unused images in the system.
+
+docker run -p 8080:8080 <docker image name> -> -p is a port mapping (To acccess the application externally)(9090-container port and 9090-host port)
+To run the docker container in a detached mode (Run in background with out stopping)-> docker run -d -p 8080:8080 <docker image name>
+To check the logs :- docker logs <container id>
+
+
+
+ 
+
+
+
+Jenkins:-
+==================
+-> To login EC2 instance by using ssh command :-
+ssh -i <directory location of .pem file> ubuntu@IPaddress of EC2 instance 
+
+Add inbound rules to add the jenkins port 8080 to run in the EC2 instance
+
+Jenkins will run the 8080 port by using the EC2 instance IP address .
+
+Login to EC2 instance by using ssh and install java update (openjdk) , install jenkins
+
+
+
+
+Kubernetes full course:-
+=================================
+========================================================================================================================
+Kubernetes Beginner To Expert Level In One Video | Ultimate Kubernetes Guide | #kubernetes #k8s
+Abhishek.Veeramalla
+
+
+Kubernetes Infrastructure:-     (RC-Replica sets)
+
+1. Single host of a docker 
+2. auto scaling
+3. autp healing
+4. Enterprise standard solutions
+
+
+
+Worker node components:- (Data plane)
+1. Kubelet
+2. Kube proxy
+3. container runtime 
+
+Control plane components:-
+1.API server
+2.Scheduler
+3.etcd
+4.controller manager
+5. CCM - Cloud controller manager
+
+Installa kubernetes cluster minkube:-
+
+Deploy a K8s CLuster in a Minikube:-
+-> Install Minikube
+-> Install Kubectl
+
+Kubernetes pods:-
+
+=======================================================================
+Example :- Pod.yml
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: nginx
+spec:
+  containers:
+  - name: nginx
+    image: nginx:1.14.2
+    ports:
+    - containerPort: 80
+
+========================================================================
+-->kubectl create -f pod.yml  -> To create a pod 
+
+kubectl get pods -> it will show the pods
+kubectl get pods -o wide -> it will extract the pod details entirely
+kubectl get pods rs -> it will show the pod replica set
+
+Kubernetes cheat sheet in the google for commands.	
+
+kubectl describe pod <pod name> -> It will describe all the info 
+kubectl get all -> it will get all the info
+kubectl get all -A -> it will get all the info in the all the namespaces and all the applications in the cluster.
+
+Kubernetes deployment:-
+
+
+
+
+Kubernetes service :-
+-> Loaad balancing
+-> service discovery  -> Labels & selectors
+-> expose to world
+
+1. what is the difference between docker and kubernetes ?
+Docker is a container platform and Kubernetes is a container orchestration environment that offers capabilities like , auto healing,autoscaling,
+Clustering and Enterprise Level support like load balancing.
+
+2. what are the main componenets of Kubernetes architecture?
+On aboard level , you can divide the kubernetes componenets in to two parts.
+
+-> control plane :- API Server, Scheduler, ETCD, Control manager, cloud control manager
+
+
+-> datal plane:-Kubelet, Kube proxy, Container runtime.
+
+
+3. what are the main differences between the docker swarm and Kubernetes?
+Kubernetes is better suited for large organisations as it offers more scalability, networking capabilities like policies and huge third party
+ecosystem support.
+
+
+4. what is the difference between docker container and a kubernetes pod ?
+A pod in Kubernetes is a runtime specification of a container in  docker. A pod provides more declarative way of defininig using Yaml and you can run 
+more than one container in a pod. 
+
+5. what is a namespace in a Kubernetes ?
+In kubernetes namespace is a logical isolation of resources, network policies, rbac and everything . For example , there are two projects 
+Using same Kubernetes cluster . one project can use ns1 and other project can use ns2 with out any overlap and authentication problems.
+
+6. what is the role of Kube proxy ?
+Kube-proxy works by maintaining a set of network rules on each node in the cluster, which are updated dynamically as services are added or removed.
+when a client sends a request to a service, the request is intercepted by Kube-proxy on the node where it was received. kube-proxy then looks 
+up the destination endpoint for the service and routes the request accordingly. 
+Kube proxy is an essential componenet of a Kubernetes cluster, as it ensures that services can communicate with each other.
+
+7. what are the different types of services within Kubernetes ?
+There are three different types of services that a user can create.
+1. cluster IP Mode
+2. Node port Mode
+3. Load Balancer Mode
+
+
+8. what is the difference between Nodeport and LoadBalancer type service?
+when a service is created a Node port type, The Kube porxy updates the IPTables with Node IP address and port that is chosen in the service 
+configuration to access the pods.
+where as if you create a service as type Load Balancer, the cloud control manager creates a extenal load balancer IP using the underlying 
+cloud provider logic in the c-cm. Users can access services using the external IP.
+
+9. what is the role of Kubelet ?
+Kubelet manages the containers that are scheduled to run on that node .It ensures that the contianers are running and healthy, and that the 
+resources they need are available.
+kubelet communicates with the Kubernetes API server to get information about the containers that should be running on the node, and then
+starts and stops the containers as needed to maintain the desired state. it also monitors the containers to ensure that they are running correctly, 
+and restarts them if necessary.
+
+10. Day to Day activities on Kubernetes ?
+As a Devops engineer, we manage Kuberenetes cluster for our organization and aslo we ensures that applications are deployed to the Kubernetes cluster
+and there are no issues with the applications. we have setup moniotring on our Kuberenetes cluster and we ensure whenever there are bugs in the 
+Kuberenetes cluster . For Example :- the Developers are not able to troubleshoot some issues With respective of pods, services route the traffice in
+the kubernetes cluster and we will take care . we also do some maintaining activites like upgrading the versions of master and worker nodes  installing
+some madatory default packages that these worker nodes are exposed to security vulnerabilities etc. And also any one in the oprganization has any issues
+with Kubernetes they will raise a Jira ticket and we will be take care of those tickets . 
+
+
+
+Kubernetes services deep dive :-
+kubectl get svc
+Kubectl get svc -v=7  --> it will show the apiserver talking and Jscript
+kube tl get svc -v=9  --> it will show the apiserver talking and Jscript
+
+To access the application deployed in the Kubernetes cluster below is the command.
+curl -L https://172.0.1.23:8000/demo   (with context root)
+
+
+
+you can edit the service by using the command 
+kubectl edit svc <service name> and can change the data.
+kubectl get svc -> you can get the details of the service
+
+
+Tools:- Docker,Git,Kubernetes,Minikube,Kubeshark
+
+
+Kubernetes INGRESS:-
+
+1. what is ingress?
+2. why the ingress is using in the Kubernetes?
+3. difference between Load balancer service type and ingress ?
+
+
+Ingress solving the problems:-
+1. Kubenetes service does not have enterprise level load balancing capabilities . security,Load balancing
+2. service - Cloud providers charging you the each and every IP addresses.
+
+After enabling/installing ingress controller you need to create a ingress resource(yaml code/yaml file)
+After enabling ingress controller in nginx load balancer:-
+use the command 
+kubectl get pods -A || grep nginx
+kubectl get ingress 
+
+
+Kubernetes Config maps & Secrets:-
+kubectl get cm  -> it will show the config maps docs.
+
+how do i look envirmnemt variables inside the pod by using the command 
+kubectl exec -it <podname> -- /bin/bash  (it will take you inside the pod)
+
+-> Configmap
+-> Secrets
+-> Volume Mounts
+
+To decode the scret in Kubernetes use the command.
+echo <secret encrypted code> | base64 --decode
+
+To create a secret file by using the command or you can create via yaml file also and later update the configuration in deployment.yaml file 
+kubectl create secret generic test-secret --from-literal=db-port="3309"
+
+
+
+Kubernetes rbac:-
+
+
+RBAC is divided in to two parts1.
+1. User management -> roles of users
+2. service accounts -> role of accessing service accounts
+
+
+1. role /cluster role
+2. role binding /cluster role binding
+
+
+service account :- Creating users
+role:- Assigning the roles
+role binding: Binding the both users and roles.
+
+
+Openshift sandbox for free 30 days (Openshift )
+
+
+
+
+Kubernetes monitoring with prometheus and Grafana:-
+
+kubectl get pods -A -> It will show the default pods in the cluster.
+
+
+
+
+Custom resource:-
+
+CRD (custom resource definintion)
+Custom resource
+Custom controller
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+========================================================================================================================
+Kubernetes Beginner To Expert Level In One Video | Ultimate Kubernetes Guide | #kubernetes #k8s
+Abhishek.Veeramalla
+
+
+
+
+Kubernetes notes:-
+=========================
+what is Kubernetes?
+K8s is an open source orchestration platform .
+Kubernetes used to manage containers.
+Kubernetes developed by Google and donated to the CNCF 
+Kubernetes provides a framework for managing the complex task of deploying, scaling and operating applications in containers.
+
+Kubernetes Advantages:-
+Container orchestration
+scalability
+self - healing
+Load balancing
+
+
+Kubernetes Architecture:-
+Kubernetes works based on cluster Architecture.
+Clusters means group of servers .
+Control plane is called as master node , which will manage the kubernetes.
+
+
+-> Control plane /Master node 
+-> worker node
+-> Kubectl
+
+
+Kubernetes control plane is contain below concepts
+-> API Server
+-> Scheduler
+-> Controller Manager
+-> etcd
+
+Worker node contains below concepts.
+-> Pods
+-> Containers
+-> Docker engine
+-> Kublet
+-> Kube proxy
+
+-> To communicate kubernets Control plane  we have 2 options
+-> User interface
+-> Kubectl (CLI)commands
+
+
+Kubernetes architecture components:-
+-> API server will recieve incoming requests and it will store in to ETCD.
+-> ETCD is  Kubernetes Cluster database.
+-> Scheduler will check pending  tasks in ETCD and it will  schedule those task in worker nodes.
+-> Scheduler will get  available worker nodes  information by  using kubelet.
+-> Kubelet is called as worker nodeagent.
+-> Kube proxy provides network for  cluster communication
+-> POD is a smallest building block  that we run in Kubernets cluster .
+-> POD represents runtime instance of our application.
+
+Note:- In Kubernetes, Our project will be executed as a pod. Inside pod Containers will be created.
+
+Kubernetes cluster set up :-
+
+Kubernetes cluster we can  setup in multiple ways
+
+-> Self managed Kubernetes cluster
+1. Mini Kube (Single node cluster)
+2. Kubeadm (Multi node cluster)
+
+-> Managed Kubernetes cluster
+1. AWS EKS -> Elastic Kubernetes service
+2. Azure AKS -> Azure Kubernetes service
+3. GCP GKE -> Google Kubernetes Engine
+4. IBM IKE -> IBM Kubernetes engine
+5. Oracle OKE -> Oracle Kubernetes Engine
+
+
+
+-> What is a POD?
+
+1.Pod is a smallest building block that we ca deploy in kubernetes cluster.
+2.Our application will be deployed in Kubernetes clusters as a pod only.
+3.For one application we can create multiple pod replicas for high availablility.
+4.For every pod one IP address will be generated.
+5.If pod got damaged/creashed then Kubernetes will replace it (Self-healing)
+6. To create PODS we will use MANIFEST YML files.
+
+Notes:- By Default pods are accessible only with in the cluster (we can't access outside)
+To expose pods for outside access we need to use Kubernetes services concept.
+
+
+
+What is service in Kubernetes ?
+Kubernetes is used to expose pods.
+we have three types of services.
+-> Cluster IP (To access pods with in cluster)
+-> Node port (To access pods using Node Public IP)
+-> Load Balancer(To distribute the traffic to pod replicas)
+
+
+Kubernetes Manifest YML Syntax:-
+
+---
+apiversion: apps/V1
+kind: Deployment
+metadata:
+	name: javawebappdeployment
+spec:
+	replicas: 5
+strategy:
+	type: Rollingupdate
+Selector:
+	matchLabels:
+	app: javawebap
+template:
+metadata:
+	name: javawebapppod
+	labels:
+	app: javawebapp
+	
+	spec:
+	container:
+	-name: javawebappcontainer
+	image: raghav/javawebapp
+	ports:
+	-containerport:8080
+...
+
+
+Service based Kubernetes Manifest yml file :-
+...
+apiversion: V1
+kind: service
+metadata:
+	name: javawebappsvc
+spec:
+	type: Loadbalancer
+	selector:
+	app: javawebapp
+
+ports:
+-port: 80
+containerport: 8080
+...
+
+
+
+Kubectl commands:-
+
+# Check pods
+kubectl get pods
+
+# check pods running in which worker node
+kubectl get pods -o wide
+
+# Check services created
+kubectl get svc   -> service
+
+# Check deployments created
+kubectl get deployment
+
+# execute Kubernetes manifest yml file
+kubectl apply -f <ymlfile>
+
+# To check all the services created 
+kubectl get all 
+
+# To delete the pod
+kubectl delete pod <Pod Name>
+
+
+# To check the pod logs
+kubectl logs <pod name>
+
+
+# To delete the pods, services and deployments
+kubectl delete all --all
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
