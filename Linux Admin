@@ -1,0 +1,371 @@
+ls	List directory contents
+pwd	Show current directory path
+cd	Change directory
+locate	Search files by name
+find	Search files and directories
+mkdir	Create a directory
+rmdir	Remove an empty directory
+rm	Delete files or directories
+cp	Copy files or directories
+mv	Move or rename files
+touch	Create an empty file
+file	Show file type
+zip	Compress files into ZIP archive
+unzip	Extract ZIP archive
+tar	Archive files and directories
+nano	Edit files with Nano
+vi	Edit files with Vi
+jed	Edit files with Jed
+cat	Display file content
+grep	Search text patterns in files
+sed	Replace or modify text patterns
+head	Show first lines of a file
+tail	Show last lines of a file
+awk	Process and analyze text
+sort	Sort file content
+cut	Extract sections of text
+diff	Compare two files
+tee	Output to terminal and file
+sudo	Run command as administrator
+su	Switch user account
+whoami	Show current user
+chmod	Change file permissions
+chown	Change file ownership
+useradd	Create new user
+userdel	Delete user account
+passwd	Set or change password
+df	Show disk space usage
+du	Show directory size
+top	Display running processes
+htop	Interactive process viewer
+ps	Show process snapshot
+uname	Show system information
+hostname	Show or set hostname
+time	Measure command execution time
+systemctl	Manage system services
+watch	Run command repeatedly
+jobs	List shell background jobs
+kill	Terminate a process
+shutdown	Shut down or restart system
+ping	Test network connectivity
+wget	Download files from the web
+curl	Transfer data via URL
+scp	Copy files over SSH
+rsync	Sync files between systems
+ip	Manage network settings
+netstat	Show network connections
+traceroute	Trace network packet path
+nslookup	Query DNS records
+dig	Detailed DNS lookup
+history	Show command history
+man	Show command manual
+echo	Print text to terminal
+ln	Create file links
+alias	Create command shortcut
+unalias	Remove command shortcut
+cal	Display calendar
+apt	Manage packages (Debian-based)
+dnf	Manage packages (RHEL-based)
+Mv oldfile.txt  oldfile $(date +%d%m%y).txt	Rename the file in to the current date 
+
+
+Linux Admin:-
+=======================
+Uname -a -> To check the version
+SSH username@localhostname
+Password
+
+pwd -> Process working directory
+
+
+Interacting with Linux kernel using applications
+
+ps aux  -> provides a snapshot of all running processes on a Linux system
+
+ps aux |  grep cron
+
+ls  /home/bin | grep wireshark -> TO list the file under wireshark
+
+Installing debian linux 
+
+wsl --install debian
+
+cd / -> to change the root
+tree -L 1 -> it will show the tree structure under a directory
+To install tree update .
+$ sudo apt update
+$ sudo apt install tree
+
+cat -n /etc/shells  -> it will show the files under shells in a order
+head -n 5 /var/log/syslog
+tail -n 5 /var/log/syslog
+Cat /etc/passwd | head -n 20
+Cat /etc/passwd | head -n 20 | tail -n 5  -> this will show the data from the last 5 lines from 16th to 20th line 
+
+tail -f webapp.log -> it will show the log writing 
+
+Accessing system documentation:-
+
+tar -cf archive.tar foo bar   -> create archive.tar from files foo  bar 	
+tar -tvf archive.tar  -> List all files in archive.tar  verbosely	
+tar -xf archive.tar -> Extract all files from archive.tar	
+
+tar --help | less
+man tar 
+man -k "delete" -> this will show the entire commands in the system 
+
+
+
+					Mastering the Command Line Interface
+
+Ls -l -> list the contents
+Nano new file -> it will create a file name new file
+Touch newer file -> it will create a file name newer file
+Mkdir dir1 -> it will create a new directory name dir1
+Pwd -> process working directory
+Sudo su -  -> root user
+Mkdir /etc/dir2 -> This will create a new directory dir2
+Mkdir -p /etc/dir2/place1/place2  ->This will create new directory of place 1 and place2 in a single shot
+
+Copying and moving filesystem objects
+
+Cp newfile dir1  -> it will copy the file newfile in to dir1 directory
+Mv newfile dir1 -> it will move completely from one place to another place dir1
+
+Mv newfile newestfile -> it will rename the file 
+Scp file1 hostname@ipaddress:/home/ubuntuproject/dir1  -> this will move the file from one host to another host by using scp command
+
+Deleting file system objects:-
+
+Rm newfile  -> it will remove the newfile 
+Rmdir dir3 -> this will remove the directory name dir3 (only when directory is empty)
+
+Rm -r dir3  -> this will remove the directory name dir3(only when directory is full of  files)
+
+Rm -I newfile -> it will remove the file by taking confirmation from the user by giving "Y"
+
+Rm -rf dir*  -> it will use recursive force to remove the entire directory named dir  all.
+
+Linking filesystem objects:-
+
+Ln /etc/myfile1/file.txt file_hard.txt -> to create hard link 
+Ln -s /etc/myfile/file.txt file_soft.txt -> this will show the file as 
+File_soft.txt -> /etc/myfile/file.txt
+
+
+Filtering Data streams:-
+ 
+ls *.csv -> it will filter the csv file and give the output of only csv files
+Mv report-1* old  -> it will move the report -1 named files in to the old folder
+
+cp report-01.csv report-01-$(date +%F).csv -> it will copy the file add the date for the given file (report-01-2026-04-16.csv)
+
+ls -l 'which python3' -> it will locate the file python3 
+
+Using Grep to filter search operations
+
+grep listening /var/log/syslog  -> it will show the listening word lines in the syslog file
+
+Wc /var/log/syslog  -> it will give the word count
+
+grep listening /var/log/syslog | wc -> it will show the count of listening line
+
+Cat /var/log/syslog |grep listening | grep  agent -> it will search the word agent and listening in the single line
+
+Cat /var/log/syslog |grep listening | grep  agent >> /home/ubuntu/demos/agent_logs  -> this will copy the lines containing agentlogs and show it in the agent_logs file
+
+• Basic recursive search: grep -r "text_to_find" ..
+• Search and show line numbers: grep -rn "text_to_find" ..
+• Search ignoring case (case-insensitive): grep -ri "text_to_find" ..
+• List only the filenames (no text content): grep -rl "text_to_find"
+
+Search String :- n-line number , H- File name
+grep -nH "search_string" *
+
+Recursively search through sub directories :-  -R -> Recursive 
+grep -R -nH "search_string" .
+
+
+
+
+Searching File systems:-
+
+Locate "apache2.conf" -> it will search and locate the file 
+Locate cron| grep systat  -> it will show the systat location under cron
+Find ./ -mount -size +525M
+
+Find / -iname "*.csv"
+
+Controlling searches by object Attributes:-
+
+Find ~/demo/ -type d -> This will find the demo named in dir
+
+Find ~/demo/ -type f -> This will find the demo named in the file directory
+
+Find /var/log -mtime 7 -> this will show the last modified 7 days
+
+Find ~/demos/ -type f -empty -> it will show the empty files under demo directory
+
+Find / -size +500M -exec ls -sh {} + -> this will show the file above 500M 
+
+
+Editing and Manipulating Data streams:-
+
+Sort filename.txt -> this will show the data in the order
+
+Sort -n filename.txt -> this will show the data in the ascending order
+
+
+Parsing data using sort:-
+
+Du -h /var/log/* | sort -h -> this will show the human readable size under log with a sort
+
+
+Watch -n 1 "wc -l /var/log/apache/access.log" -> it will show the count of the lines live
+
+Find / -type f -size +1G -> it will find the more than 1G file size 
+
+Redirecting data streams:-
+
+Free -h -> available RAM
+
+
+System Management and File Security:-
+
+Sudo useradd -m -s /bin/bash user1 -> To create a new user
+
+Sudo passwd user1 -> To create a password for the new account user1
+
+Working with Linux Groups :- 
+
+
+Sudo groupadd developers -> This will add group 
+
+Sudo usermod -aG developers user1 -> This will add user 1 in to the developers group
+
+groups user1
+
+id user1
+
+less /etc/passwd
+less /etc/group
+
+Working with users and groups:-
+
+Id user1 -> it will show the id and group details of user1
+
+Creating user Templates :-
+
+ls -a /etc/skel -> it will show hidden files
+
+Working with object permissions:-
+
+ls -al 
+
+
+Read 	r	4
+Write	W	2
+Execute	X	1
+
+top -> To check the usage of linux system
+
+ps -u user3 
+
+Kill pid
+
+ps aux | grep user -> All system process
+Kill -9 pid -> kill forcibly 
+
+ps aux -> it will show all the processes 
+Ps aux --sort=-%cpu | head -n 10 -> it will show the descending order cpu usage
+
+Ps aux --sort=-%mem| head -n 10 -> it will show the descending order memory usage
+
+free -> total memory usage
+
+free -h -> it will show human readable
+
+Free -m 
+
+Ps aux | grep apache2  -> it will show the child processes
+
+Jobs
+
+journalctl -r
+
+journalctl --disk-usage
+
+
+
+Networking, packages and automation basics
+
+snap list -> to show the currently installed packages
+
+which folder name -> it will show the folder directory .
+
+apt search php |wc
+
+apt search --names-only '^php$' -> it will show exact php package (^ & $ is important to identify the exact package)
+
+
+sudo ap remove gcc-13 -> sudo is the root and command will remove the gcc-13 package from ubuntu.
+
+sudo apt upgrade -> this will upgrade every single package in the linux system
+
+htop -> to verify the system processes more likely as top .
+
+rpm -qf /usr/bin/nano -> it will show the package installed 
+
+rpm -qi nano-8.1-3.el10.x86_64 -> this will show the info of the installed package .
+
+ss -tuln -> it will show network ports active and their address
+
+dig ipaddress/hostname -> it will search the DNS issues .
+
+nslookup hostname -> it will show the hostname and their ipaddress
+
+
+Netstat -ntlp  -> to check the port running
+
+
+
+
+Key files authentication :-
+===================================
+1.What files control user authentication and authorization in Linux?
+
+Key Files for Authentication & Authorization
+• /etc/passwd: Contains user account information: username, UID, primary GID, home directory, and shell.
+• /etc/shadow: Stores secure, hashed passwords and account aging information. Only accessible by root.
+• /etc/group: Defines user groups and lists members.
+• /etc/pam.d/: Contains configuration files for PAM, which dictate the authentication policies for system services.
+• /etc/nsswitch.conf: Determines the sources (files, LDAP, etc.) used to retrieve user and group information.
+
+	1. How do you manage user accounts and groups in Linux?
+
+Managing User Accounts
+User management involves creating, modifying, and deleting accounts. Most commands require sudo privileges. 
+GeeksforGeeks +4
+• Create a user: sudo useradd -m username creates a new user and a home directory.
+• Set a password: sudo passwd username prompts you to enter and confirm a new password.
+• Modify a user: sudo usermod changes account details. For example, sudo usermod -l newname oldname renames a user.
+• Delete a user: sudo userdel -r username removes the account and its home directory.
+• Check user info: The id username command shows the user's UID (User ID), GID (Group ID), and all current group memberships. 
+GeeksforGeeks +4
+
+👥 Managing Groups
+Groups are used to manage permissions for multiple users at once. Every user has a Primary Group (usually the same name as the user) and can belong to multiple Secondary Groups. 
+GeeksforGeeks +1
+• Create a group: sudo groupadd groupname.
+• Add user to group: sudo usermod -aG groupname username appends a user to a secondary group without removing them from others.
+• Remove user from group: sudo gpasswd -d username groupname.
+• Delete a group: sudo groupdel groupname
+
+
+
+
+
+
+
+
+
